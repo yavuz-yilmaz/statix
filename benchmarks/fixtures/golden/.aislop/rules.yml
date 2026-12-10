@@ -1,0 +1,5 @@
+rules:
+  - name: service-import
+    type: forbid_import
+    match: "./internal"
+    severity: error

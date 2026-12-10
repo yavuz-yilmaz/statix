@@ -1,0 +1,31 @@
+name: aisloprust
+description: Run the native Rust code-quality scanner and CI gate.
+inputs:
+  directory:
+    description: Workspace directory to scan.
+    default: .
+  format:
+    description: Report format, json, sarif or human.
+    default: json
+runs:
+  using: composite
+  steps:
+    - name: Build and run the scanner
+      shell: bash
+      env:
+        AISLOPRUST_SCAN_DIRECTORY: ${{ inputs.directory }}
+        AISLOPRUST_REPORT_FORMAT: ${{ inputs.format }}
+      run: |
+        scan_directory="$AISLOPRUST_SCAN_DIRECTORY"
+        if [[ "$scan_directory" != /* ]]; then
+          scan_directory="$GITHUB_WORKSPACE/$scan_directory"
+        fi
+        case "$AISLOPRUST_REPORT_FORMAT" in
+          json) report_args=(--json) ;;
+          sarif) report_args=(--sarif) ;;
+          human) report_args=(--human) ;;
+          *) printf 'Invalid report format: %s\n' "$AISLOPRUST_REPORT_FORMAT" >&2; exit 2 ;;
+        esac
+        build_directory="$RUNNER_TEMP/aisloprust-target"
+        cargo build --locked --release --manifest-path "$GITHUB_ACTION_PATH/Cargo.toml" --target-dir "$build_directory"
+        "$build_directory/release/aisloprust" ci "$scan_directory" "${report_args[@]}"

@@ -1,0 +1,1240 @@
+{
+  "createdAt": "2026-12-07T15:24:38Z",
+  "originalCommit": "8b057f5a577a66e4a913ba572f22f723b5a8a784",
+  "rustSha256": "30d923c1fd48f456f7d5e58a3cfe71e5ae0e5b4e1528d0a28add2f459a9d489e",
+  "warmups": 2,
+  "runs": 7,
+  "machine": {
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "cpuCount": 4,
+    "rayonThreads": 4
+  },
+  "toolchain": {
+    "node": "v24.22.3",
+    "pnpm": "10.28.0",
+    "oxlint": "Version: 1.95.0",
+    "biome": "Version: 2.6.9",
+    "ruff": "ruff 0.14.8"
+  },
+  "projects": [
+    {
+      "name": "clsx",
+      "repo": "lukeed/clsx",
+      "tag": "v2.1.1",
+      "commit": "925494cf31bcd97d3337aacd34e659e80cae7fe2",
+      "language": "JavaScript",
+      "license": "MIT",
+      "licenseFile": "license",
+      "extended": true
+    },
+    {
+      "name": "ky",
+      "repo": "sindresorhus/ky",
+      "tag": "v1.7.5",
+      "commit": "f9a9f3889752d033f06335868fc44877fca04953",
+      "language": "TypeScript",
+      "license": "MIT",
+      "licenseFile": "license",
+      "extended": true
+    },
+    {
+      "name": "click",
+      "repo": "pallets/click",
+      "tag": "8.2.1",
+      "commit": "fd183b2ced1cb5857784fe7fb22f4982f671f098",
+      "language": "Python",
+      "license": "BSD-3-Clause",
+      "licenseFile": "LICENSE.txt",
+      "extended": true
+    },
+    {
+      "name": "ripgrep",
+      "repo": "BurntSushi/ripgrep",
+      "tag": "14.1.1",
+      "commit": "4649aa9700619f94cf9c66876e9549d83420e16c",
+      "language": "Rust",
+      "license": "MIT OR Unlicense",
+      "licenseFile": "LICENSE-MIT",
+      "extended": false
+    },
+    {
+      "name": "undici",
+      "repo": "nodejs/undici",
+      "tag": "v7.3.0",
+      "commit": "ee02abe641e8aec8f609752dc135feadb2a8bf30",
+      "language": "JavaScript",
+      "license": "MIT",
+      "licenseFile": "LICENSE",
+      "extended": true
+    }
+  ],
+  "profiles": {
+    "core": [
+      "ai-slop",
+      "code-quality"
+    ],
+    "extended": [
+      "ai-slop",
+      "code-quality",
+      "format",
+      "lint",
+      "security"
+    ]
+  },
+  "cases": [
+    {
+      "name": "clsx",
+      "profile": "core",
+      "sourceSha256": "a4acffaa5bcb79b08188077afa423cc852d176b04bbbc3adab9749c5789043b0",
+      "original": {
+        "medianMs": 712.351,
+        "minMs": 701.069,
+        "maxMs": 783.723,
+        "samplesMs": [
+          703.813,
+          712.351,
+          783.723,
+          701.069,
+          706.727,
+          725.67,
+          713.913
+        ],
+        "stable": true,
+        "problems": [],
+        "score": 100,
+        "diagnostics": 0,
+        "files": 4,
+        "coverage": {
+          "supportedFiles": 4,
+          "unsupportedFiles": 0,
+          "dominantUnsupported": null,
+          "scoreable": true
+        },
+        "engines": {
+          "code-quality": {
+            "issues": 0,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "ai-slop": {
+            "issues": 0,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          }
+        },
+        "ruleCounts": {}
+      },
+      "rust": {
+        "medianMs": 20.728,
+        "minMs": 19.476,
+        "maxMs": 25.621,
+        "samplesMs": [
+          20.728,
+          24.759,
+          20.583,
+          19.476,
+          20.479,
+          25.621,
+          25.279
+        ],
+        "stable": true,
+        "problems": [],
+        "score": 100,
+        "diagnostics": 0,
+        "files": 4,
+        "coverage": {
+          "dominantUnsupported": null,
+          "scoreable": true,
+          "supportedFiles": 4,
+          "unsupportedFiles": 0
+        },
+        "engines": {
+          "code-quality": {
+            "issues": 0,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "ai-slop": {
+            "issues": 0,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          }
+        },
+        "ruleCounts": {}
+      },
+      "parity": {
+        "exact": true,
+        "differingFields": [],
+        "matched": 0,
+        "sameFileRuleSeverity": 0,
+        "upstreamOnly": 0,
+        "rustOnly": 0,
+        "upstreamOnlyRules": {},
+        "rustOnlyRules": {}
+      },
+      "sameWorkSpeedup": 34.367
+    },
+    {
+      "name": "ky",
+      "profile": "core",
+      "sourceSha256": "af1734c6cfb21388c6cf0f4cacd57fef0c414dec28dee47099a0e354f056a0d9",
+      "original": {
+        "medianMs": 907.94,
+        "minMs": 897.469,
+        "maxMs": 985.855,
+        "samplesMs": [
+          907.94,
+          897.469,
+          899.936,
+          940.319,
+          922.144,
+          985.855,
+          907.133
+        ],
+        "stable": true,
+        "problems": [],
+        "score": 83,
+        "diagnostics": 10,
+        "files": 20,
+        "coverage": {
+          "supportedFiles": 20,
+          "unsupportedFiles": 0,
+          "dominantUnsupported": null,
+          "scoreable": true
+        },
+        "engines": {
+          "code-quality": {
+            "issues": 0,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "ai-slop": {
+            "issues": 10,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          }
+        },
+        "ruleCounts": {
+          "ai-slop/unsafe-type-assertion": 4,
+          "ai-slop/ts-directive": 2,
+          "ai-slop/double-type-assertion": 2,
+          "ai-slop/todo-stub": 2
+        }
+      },
+      "rust": {
+        "medianMs": 43.733,
+        "minMs": 42.385,
+        "maxMs": 60.879,
+        "samplesMs": [
+          60.879,
+          43.733,
+          43.14,
+          43.143,
+          46.666,
+          42.385,
+          54.838
+        ],
+        "stable": true,
+        "problems": [],
+        "score": 83,
+        "diagnostics": 10,
+        "files": 20,
+        "coverage": {
+          "dominantUnsupported": null,
+          "scoreable": true,
+          "supportedFiles": 20,
+          "unsupportedFiles": 0
+        },
+        "engines": {
+          "code-quality": {
+            "issues": 0,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "ai-slop": {
+            "issues": 10,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          }
+        },
+        "ruleCounts": {
+          "ai-slop/unsafe-type-assertion": 4,
+          "ai-slop/double-type-assertion": 2,
+          "ai-slop/ts-directive": 2,
+          "ai-slop/todo-stub": 2
+        }
+      },
+      "parity": {
+        "exact": true,
+        "differingFields": [],
+        "matched": 10,
+        "sameFileRuleSeverity": 10,
+        "upstreamOnly": 0,
+        "rustOnly": 0,
+        "upstreamOnlyRules": {},
+        "rustOnlyRules": {}
+      },
+      "sameWorkSpeedup": 20.761
+    },
+    {
+      "name": "click",
+      "profile": "core",
+      "sourceSha256": "e5e85b71892b7e8d5b93b9e9b4cae4b57374328448eaf57ebb962e3563601384",
+      "original": {
+        "medianMs": 1147.716,
+        "minMs": 1122.518,
+        "maxMs": 1190.702,
+        "samplesMs": [
+          1122.518,
+          1137.836,
+          1165.903,
+          1133.917,
+          1190.702,
+          1152.43,
+          1147.716
+        ],
+        "stable": true,
+        "problems": [],
+        "score": 57,
+        "diagnostics": 39,
+        "files": 37,
+        "coverage": {
+          "supportedFiles": 37,
+          "unsupportedFiles": 0,
+          "dominantUnsupported": null,
+          "scoreable": true
+        },
+        "engines": {
+          "code-quality": {
+            "issues": 13,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "ai-slop": {
+            "issues": 26,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          }
+        },
+        "ruleCounts": {
+          "ai-slop/swallowed-exception": 12,
+          "complexity/file-too-large": 10,
+          "ai-slop/python-broad-except": 8,
+          "ai-slop/python-repetitive-dispatch": 3,
+          "complexity/deep-nesting": 1,
+          "complexity/too-many-params": 1,
+          "complexity/function-too-long": 1,
+          "ai-slop/todo-stub": 1,
+          "ai-slop/unused-import": 1,
+          "ai-slop/narrative-comment": 1
+        }
+      },
+      "rust": {
+        "medianMs": 81.234,
+        "minMs": 76.331,
+        "maxMs": 82.967,
+        "samplesMs": [
+          80.577,
+          78.202,
+          81.898,
+          82.967,
+          82.494,
+          81.234,
+          76.331
+        ],
+        "stable": true,
+        "problems": [],
+        "score": 57,
+        "diagnostics": 39,
+        "files": 37,
+        "coverage": {
+          "dominantUnsupported": null,
+          "scoreable": true,
+          "supportedFiles": 37,
+          "unsupportedFiles": 0
+        },
+        "engines": {
+          "code-quality": {
+            "issues": 13,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "ai-slop": {
+            "issues": 26,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          }
+        },
+        "ruleCounts": {
+          "ai-slop/swallowed-exception": 12,
+          "complexity/file-too-large": 10,
+          "ai-slop/python-broad-except": 8,
+          "ai-slop/python-repetitive-dispatch": 3,
+          "complexity/deep-nesting": 1,
+          "complexity/too-many-params": 1,
+          "complexity/function-too-long": 1,
+          "ai-slop/todo-stub": 1,
+          "ai-slop/narrative-comment": 1,
+          "ai-slop/unused-import": 1
+        }
+      },
+      "parity": {
+        "exact": true,
+        "differingFields": [],
+        "matched": 39,
+        "sameFileRuleSeverity": 39,
+        "upstreamOnly": 0,
+        "rustOnly": 0,
+        "upstreamOnlyRules": {},
+        "rustOnlyRules": {}
+      },
+      "sameWorkSpeedup": 14.129
+    },
+    {
+      "name": "ripgrep",
+      "profile": "core",
+      "sourceSha256": "d9533dfb325f50d40aae2e5b6afebb798e0f9d7305f0328f96ccc630346a8a73",
+      "original": {
+        "medianMs": 1684.624,
+        "minMs": 1662.295,
+        "maxMs": 1720.632,
+        "samplesMs": [
+          1684.624,
+          1711.822,
+          1709.575,
+          1674.145,
+          1672.604,
+          1720.632,
+          1662.295
+        ],
+        "stable": true,
+        "problems": [],
+        "score": 65,
+        "diagnostics": 80,
+        "files": 80,
+        "coverage": {
+          "supportedFiles": 80,
+          "unsupportedFiles": 0,
+          "dominantUnsupported": null,
+          "scoreable": true
+        },
+        "engines": {
+          "code-quality": {
+            "issues": 10,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "ai-slop": {
+            "issues": 70,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          }
+        },
+        "ruleCounts": {
+          "ai-slop/rust-non-test-unwrap": 62,
+          "complexity/file-too-large": 9,
+          "ai-slop/todo-stub": 8,
+          "complexity/function-too-long": 1
+        }
+      },
+      "rust": {
+        "medianMs": 96.108,
+        "minMs": 90.285,
+        "maxMs": 103.899,
+        "samplesMs": [
+          103.414,
+          96.108,
+          103.899,
+          92.292,
+          94.072,
+          90.285,
+          101.128
+        ],
+        "stable": true,
+        "problems": [],
+        "score": 65,
+        "diagnostics": 80,
+        "files": 80,
+        "coverage": {
+          "dominantUnsupported": null,
+          "scoreable": true,
+          "supportedFiles": 80,
+          "unsupportedFiles": 0
+        },
+        "engines": {
+          "code-quality": {
+            "issues": 10,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "ai-slop": {
+            "issues": 70,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          }
+        },
+        "ruleCounts": {
+          "ai-slop/rust-non-test-unwrap": 62,
+          "complexity/file-too-large": 9,
+          "ai-slop/todo-stub": 8,
+          "complexity/function-too-long": 1
+        }
+      },
+      "parity": {
+        "exact": true,
+        "differingFields": [],
+        "matched": 80,
+        "sameFileRuleSeverity": 80,
+        "upstreamOnly": 0,
+        "rustOnly": 0,
+        "upstreamOnlyRules": {},
+        "rustOnlyRules": {}
+      },
+      "sameWorkSpeedup": 17.528
+    },
+    {
+      "name": "undici",
+      "profile": "core",
+      "sourceSha256": "3aa9c4e7a791bb20df798bf193a27190a11ab19f9bb6782f350b7b67e301ddcd",
+      "original": {
+        "medianMs": 4821.459,
+        "minMs": 4774.599,
+        "maxMs": 4918.356,
+        "samplesMs": [
+          4774.599,
+          4811.337,
+          4821.459,
+          4814.863,
+          4909.355,
+          4918.356,
+          4824.49
+        ],
+        "stable": true,
+        "problems": [],
+        "score": 77,
+        "diagnostics": 159,
+        "files": 152,
+        "coverage": {
+          "supportedFiles": 152,
+          "unsupportedFiles": 0,
+          "dominantUnsupported": null,
+          "scoreable": true
+        },
+        "engines": {
+          "code-quality": {
+            "issues": 62,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "ai-slop": {
+            "issues": 97,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          }
+        },
+        "ruleCounts": {
+          "ai-slop/todo-stub": 68,
+          "complexity/function-too-long": 25,
+          "complexity/file-too-large": 22,
+          "ai-slop/trivial-comment": 18,
+          "complexity/too-many-params": 8,
+          "code-quality/duplicate-block": 4,
+          "ai-slop/unused-import": 4,
+          "ai-slop/narrative-comment": 4,
+          "complexity/deep-nesting": 3,
+          "ai-slop/meta-comment": 2,
+          "ai-slop/empty-function": 1
+        }
+      },
+      "rust": {
+        "medianMs": 312.32,
+        "minMs": 307.837,
+        "maxMs": 325.401,
+        "samplesMs": [
+          310.806,
+          320.358,
+          325.401,
+          319.517,
+          310.928,
+          307.837,
+          312.32
+        ],
+        "stable": true,
+        "problems": [],
+        "score": 77,
+        "diagnostics": 159,
+        "files": 152,
+        "coverage": {
+          "dominantUnsupported": null,
+          "scoreable": true,
+          "supportedFiles": 152,
+          "unsupportedFiles": 0
+        },
+        "engines": {
+          "code-quality": {
+            "issues": 62,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "ai-slop": {
+            "issues": 97,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          }
+        },
+        "ruleCounts": {
+          "ai-slop/todo-stub": 68,
+          "complexity/function-too-long": 25,
+          "complexity/file-too-large": 22,
+          "ai-slop/trivial-comment": 18,
+          "complexity/too-many-params": 8,
+          "code-quality/duplicate-block": 4,
+          "ai-slop/narrative-comment": 4,
+          "ai-slop/unused-import": 4,
+          "complexity/deep-nesting": 3,
+          "ai-slop/meta-comment": 2,
+          "ai-slop/empty-function": 1
+        }
+      },
+      "parity": {
+        "exact": true,
+        "differingFields": [],
+        "matched": 159,
+        "sameFileRuleSeverity": 159,
+        "upstreamOnly": 0,
+        "rustOnly": 0,
+        "upstreamOnlyRules": {},
+        "rustOnlyRules": {}
+      },
+      "sameWorkSpeedup": 15.438
+    },
+    {
+      "name": "clsx",
+      "profile": "extended",
+      "sourceSha256": "ee30a3a563b2664ae40af68ceca80f956e78f4d393d991155f31b7f7dcc949a7",
+      "original": {
+        "medianMs": 762.742,
+        "minMs": 740.52,
+        "maxMs": 811.772,
+        "samplesMs": [
+          786.955,
+          811.772,
+          762.742,
+          753.199,
+          749.966,
+          784.607,
+          740.52
+        ],
+        "stable": true,
+        "problems": [],
+        "score": 74,
+        "diagnostics": 8,
+        "files": 4,
+        "coverage": {
+          "supportedFiles": 4,
+          "unsupportedFiles": 0,
+          "dominantUnsupported": null,
+          "scoreable": true
+        },
+        "engines": {
+          "format": {
+            "issues": 0,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "lint": {
+            "issues": 8,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "code-quality": {
+            "issues": 0,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "ai-slop": {
+            "issues": 0,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "security": {
+            "issues": 0,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          }
+        },
+        "ruleCounts": {
+          "eslint/no-cond-assign": 4,
+          "eslint/no-unused-expressions": 4
+        }
+      },
+      "rust": {
+        "medianMs": 75.206,
+        "minMs": 65.798,
+        "maxMs": 78.815,
+        "samplesMs": [
+          78.815,
+          75.399,
+          66.791,
+          75.206,
+          74.795,
+          75.699,
+          65.798
+        ],
+        "stable": true,
+        "problems": [],
+        "score": 74,
+        "diagnostics": 8,
+        "files": 4,
+        "coverage": {
+          "dominantUnsupported": null,
+          "scoreable": true,
+          "supportedFiles": 4,
+          "unsupportedFiles": 0
+        },
+        "engines": {
+          "format": {
+            "issues": 0,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "lint": {
+            "issues": 8,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "code-quality": {
+            "issues": 0,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "ai-slop": {
+            "issues": 0,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "security": {
+            "issues": 0,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          }
+        },
+        "ruleCounts": {
+          "eslint/no-cond-assign": 4,
+          "eslint/no-unused-expressions": 4
+        }
+      },
+      "parity": {
+        "exact": true,
+        "differingFields": [],
+        "matched": 8,
+        "sameFileRuleSeverity": 8,
+        "upstreamOnly": 0,
+        "rustOnly": 0,
+        "upstreamOnlyRules": {},
+        "rustOnlyRules": {}
+      },
+      "sameWorkSpeedup": 10.142
+    },
+    {
+      "name": "ky",
+      "profile": "extended",
+      "sourceSha256": "ffb0261a789cf9e96c0cfe7817fac216c8093420afc46b4404320e804e16bbca",
+      "original": {
+        "medianMs": 964.755,
+        "minMs": 958.543,
+        "maxMs": 996.478,
+        "samplesMs": [
+          962.422,
+          958.543,
+          983.547,
+          972.112,
+          996.478,
+          961.145,
+          964.755
+        ],
+        "stable": true,
+        "problems": [],
+        "score": 83,
+        "diagnostics": 10,
+        "files": 20,
+        "coverage": {
+          "supportedFiles": 20,
+          "unsupportedFiles": 0,
+          "dominantUnsupported": null,
+          "scoreable": true
+        },
+        "engines": {
+          "format": {
+            "issues": 0,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "lint": {
+            "issues": 0,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "code-quality": {
+            "issues": 0,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "ai-slop": {
+            "issues": 10,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "security": {
+            "issues": 0,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          }
+        },
+        "ruleCounts": {
+          "ai-slop/unsafe-type-assertion": 4,
+          "ai-slop/ts-directive": 2,
+          "ai-slop/double-type-assertion": 2,
+          "ai-slop/todo-stub": 2
+        }
+      },
+      "rust": {
+        "medianMs": 75.937,
+        "minMs": 64.993,
+        "maxMs": 97.636,
+        "samplesMs": [
+          73.733,
+          73.968,
+          76.975,
+          84.864,
+          97.636,
+          75.937,
+          64.993
+        ],
+        "stable": true,
+        "problems": [],
+        "score": 83,
+        "diagnostics": 10,
+        "files": 20,
+        "coverage": {
+          "dominantUnsupported": null,
+          "scoreable": true,
+          "supportedFiles": 20,
+          "unsupportedFiles": 0
+        },
+        "engines": {
+          "format": {
+            "issues": 0,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "lint": {
+            "issues": 0,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "code-quality": {
+            "issues": 0,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "ai-slop": {
+            "issues": 10,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "security": {
+            "issues": 0,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          }
+        },
+        "ruleCounts": {
+          "ai-slop/unsafe-type-assertion": 4,
+          "ai-slop/double-type-assertion": 2,
+          "ai-slop/ts-directive": 2,
+          "ai-slop/todo-stub": 2
+        }
+      },
+      "parity": {
+        "exact": true,
+        "differingFields": [],
+        "matched": 10,
+        "sameFileRuleSeverity": 10,
+        "upstreamOnly": 0,
+        "rustOnly": 0,
+        "upstreamOnlyRules": {},
+        "rustOnlyRules": {}
+      },
+      "sameWorkSpeedup": 12.705
+    },
+    {
+      "name": "click",
+      "profile": "extended",
+      "sourceSha256": "ea1200507a72e94d9866a4a588006e276d8277bdd6d158115dda3593d1c37a4c",
+      "original": {
+        "medianMs": 1192.401,
+        "minMs": 1163.075,
+        "maxMs": 1267.967,
+        "samplesMs": [
+          1192.401,
+          1221.539,
+          1208.669,
+          1267.967,
+          1172.263,
+          1191.84,
+          1163.075
+        ],
+        "stable": true,
+        "problems": [],
+        "score": 57,
+        "diagnostics": 39,
+        "files": 37,
+        "coverage": {
+          "supportedFiles": 37,
+          "unsupportedFiles": 0,
+          "dominantUnsupported": null,
+          "scoreable": true
+        },
+        "engines": {
+          "format": {
+            "issues": 0,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "lint": {
+            "issues": 0,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "code-quality": {
+            "issues": 13,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "ai-slop": {
+            "issues": 26,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "security": {
+            "issues": 0,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          }
+        },
+        "ruleCounts": {
+          "ai-slop/swallowed-exception": 12,
+          "complexity/file-too-large": 10,
+          "ai-slop/python-broad-except": 8,
+          "ai-slop/python-repetitive-dispatch": 3,
+          "complexity/deep-nesting": 1,
+          "complexity/too-many-params": 1,
+          "complexity/function-too-long": 1,
+          "ai-slop/todo-stub": 1,
+          "ai-slop/unused-import": 1,
+          "ai-slop/narrative-comment": 1
+        }
+      },
+      "rust": {
+        "medianMs": 99.061,
+        "minMs": 89.522,
+        "maxMs": 104.186,
+        "samplesMs": [
+          95.662,
+          89.522,
+          99.5,
+          104.186,
+          90.055,
+          100.641,
+          99.061
+        ],
+        "stable": true,
+        "problems": [],
+        "score": 57,
+        "diagnostics": 39,
+        "files": 37,
+        "coverage": {
+          "dominantUnsupported": null,
+          "scoreable": true,
+          "supportedFiles": 37,
+          "unsupportedFiles": 0
+        },
+        "engines": {
+          "format": {
+            "issues": 0,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "lint": {
+            "issues": 0,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "code-quality": {
+            "issues": 13,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "ai-slop": {
+            "issues": 26,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "security": {
+            "issues": 0,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          }
+        },
+        "ruleCounts": {
+          "ai-slop/swallowed-exception": 12,
+          "complexity/file-too-large": 10,
+          "ai-slop/python-broad-except": 8,
+          "ai-slop/python-repetitive-dispatch": 3,
+          "complexity/deep-nesting": 1,
+          "complexity/too-many-params": 1,
+          "complexity/function-too-long": 1,
+          "ai-slop/todo-stub": 1,
+          "ai-slop/narrative-comment": 1,
+          "ai-slop/unused-import": 1
+        }
+      },
+      "parity": {
+        "exact": true,
+        "differingFields": [],
+        "matched": 39,
+        "sameFileRuleSeverity": 39,
+        "upstreamOnly": 0,
+        "rustOnly": 0,
+        "upstreamOnlyRules": {},
+        "rustOnlyRules": {}
+      },
+      "sameWorkSpeedup": 12.037
+    },
+    {
+      "name": "undici",
+      "profile": "extended",
+      "sourceSha256": "af35d46cd503b6f64c6e6ae526ad5f039576f9976a59d75abdd75f7db649c392",
+      "original": {
+        "medianMs": 5314.762,
+        "minMs": 5246.929,
+        "maxMs": 5408.784,
+        "samplesMs": [
+          5260.572,
+          5246.929,
+          5346.704,
+          5408.784,
+          5351.405,
+          5307.566,
+          5314.762
+        ],
+        "stable": true,
+        "problems": [],
+        "score": 73,
+        "diagnostics": 196,
+        "files": 152,
+        "coverage": {
+          "supportedFiles": 152,
+          "unsupportedFiles": 0,
+          "dominantUnsupported": null,
+          "scoreable": true
+        },
+        "engines": {
+          "format": {
+            "issues": 0,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "lint": {
+            "issues": 35,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "code-quality": {
+            "issues": 62,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "ai-slop": {
+            "issues": 97,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "security": {
+            "issues": 2,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          }
+        },
+        "ruleCounts": {
+          "ai-slop/todo-stub": 68,
+          "complexity/function-too-long": 25,
+          "complexity/file-too-large": 22,
+          "eslint/no-unused-vars": 20,
+          "ai-slop/trivial-comment": 18,
+          "complexity/too-many-params": 8,
+          "unicorn/no-new-array": 6,
+          "code-quality/duplicate-block": 4,
+          "ai-slop/unused-import": 4,
+          "ai-slop/narrative-comment": 4,
+          "eslint/no-empty": 3,
+          "eslint/no-unused-expressions": 3,
+          "complexity/deep-nesting": 3,
+          "ai-slop/meta-comment": 2,
+          "eslint/no-unused-private-class-members": 1,
+          "eslint/no-constant-condition": 1,
+          "typescript/no-wrapper-object-types": 1,
+          "ai-slop/empty-function": 1,
+          "security/shell-injection": 1,
+          "security/sql-injection": 1
+        }
+      },
+      "rust": {
+        "medianMs": 337.381,
+        "minMs": 329.8,
+        "maxMs": 358.538,
+        "samplesMs": [
+          329.8,
+          335.466,
+          339.478,
+          358.538,
+          337.381,
+          357.323,
+          336.015
+        ],
+        "stable": true,
+        "problems": [],
+        "score": 73,
+        "diagnostics": 196,
+        "files": 152,
+        "coverage": {
+          "dominantUnsupported": null,
+          "scoreable": true,
+          "supportedFiles": 152,
+          "unsupportedFiles": 0
+        },
+        "engines": {
+          "format": {
+            "issues": 0,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "lint": {
+            "issues": 35,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "code-quality": {
+            "issues": 62,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "ai-slop": {
+            "issues": 97,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          },
+          "security": {
+            "issues": 2,
+            "skipped": false,
+            "failed": false,
+            "missingTools": []
+          }
+        },
+        "ruleCounts": {
+          "ai-slop/todo-stub": 68,
+          "complexity/function-too-long": 25,
+          "complexity/file-too-large": 22,
+          "eslint/no-unused-vars": 20,
+          "ai-slop/trivial-comment": 18,
+          "complexity/too-many-params": 8,
+          "unicorn/no-new-array": 6,
+          "code-quality/duplicate-block": 4,
+          "ai-slop/narrative-comment": 4,
+          "ai-slop/unused-import": 4,
+          "eslint/no-empty": 3,
+          "eslint/no-unused-expressions": 3,
+          "complexity/deep-nesting": 3,
+          "ai-slop/meta-comment": 2,
+          "eslint/no-constant-condition": 1,
+          "eslint/no-unused-private-class-members": 1,
+          "typescript/no-wrapper-object-types": 1,
+          "ai-slop/empty-function": 1,
+          "security/shell-injection": 1,
+          "security/sql-injection": 1
+        }
+      },
+      "parity": {
+        "exact": true,
+        "differingFields": [],
+        "matched": 196,
+        "sameFileRuleSeverity": 196,
+        "upstreamOnly": 0,
+        "rustOnly": 0,
+        "upstreamOnlyRules": {},
+        "rustOnlyRules": {}
+      },
+      "sameWorkSpeedup": 15.753
+    }
+  ]
+}

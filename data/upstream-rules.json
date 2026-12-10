@@ -1,0 +1,1021 @@
+{
+  "sourceCommit": "8b057f5a577a66e4a913ba572f22f723b5a8a784",
+  "catalog": {
+    "format": [
+      "formatting",
+      "import-order",
+      "python-formatting",
+      "go-formatting",
+      "rust-formatting",
+      "ruby-formatting",
+      "php-formatting",
+      "csharp-formatting",
+      "cpp-formatting"
+    ],
+    "lint": [
+      "oxlint/*",
+      "ruff/*",
+      "go/*",
+      "clippy/*",
+      "rubocop/*",
+      "typescript/*",
+      "dotnet/*",
+      "cppcheck/*",
+      "clang-tidy/*"
+    ],
+    "code-quality": [
+      "knip/files",
+      "knip/dependencies",
+      "knip/devDependencies",
+      "knip/unlisted",
+      "knip/unresolved",
+      "knip/binaries",
+      "knip/exports",
+      "knip/types",
+      "knip/duplicates",
+      "knip/skipped",
+      "code-quality/duplicate-block",
+      "code-quality/repeated-chained-call",
+      "code-quality/unused-declaration",
+      "complexity/file-too-large",
+      "complexity/function-too-long",
+      "complexity/deep-nesting",
+      "complexity/too-many-params"
+    ],
+    "ai-slop": [
+      "ai-slop/trivial-comment",
+      "ai-slop/swallowed-exception",
+      "ai-slop/silent-recovery",
+      "ai-slop/meta-comment",
+      "ai-slop/hidden-fallback",
+      "ai-slop/redundant-try-catch",
+      "ai-slop/redundant-type-coercion",
+      "ai-slop/duplicate-type-declaration",
+      "ai-slop/thin-wrapper",
+      "ai-slop/generic-naming",
+      "ai-slop/unused-import",
+      "ai-slop/unused-css",
+      "ai-slop/console-leftover",
+      "ai-slop/todo-stub",
+      "ai-slop/unreachable-code",
+      "ai-slop/constant-condition",
+      "ai-slop/empty-function",
+      "ai-slop/unsafe-type-assertion",
+      "ai-slop/double-type-assertion",
+      "ai-slop/ts-directive",
+      "ai-slop/unknown-directive",
+      "ai-slop/narrative-comment",
+      "ai-slop/duplicate-import",
+      "ai-slop/duplicate-requirement",
+      "ai-slop/hardcoded-url",
+      "ai-slop/hardcoded-id",
+      "ai-slop/python-bare-except",
+      "ai-slop/python-broad-except",
+      "ai-slop/python-mutable-default",
+      "ai-slop/python-print-debug",
+      "ai-slop/python-range-len-loop",
+      "ai-slop/python-chained-dict-get",
+      "ai-slop/python-repetitive-dispatch",
+      "ai-slop/python-isinstance-ladder",
+      "ai-slop/go-library-panic",
+      "ai-slop/rust-non-test-unwrap",
+      "ai-slop/rust-todo-stub",
+      "ai-slop/hallucinated-import",
+      "ai-slop/tautological-test",
+      "ai-slop/csharp-not-implemented",
+      "ai-slop/csharp-redundant-doc-comment",
+      "ai-slop/csharp-async-void",
+      "ai-slop/csharp-sync-over-async",
+      "ai-slop/csharp-suppressed-warning",
+      "ai-slop/csharp-empty-catch-rethrow",
+      "ai-slop/csharp-null-forgiving",
+      "ai-slop/csharp-console-leftover",
+      "ai-slop/csharp-broad-catch",
+      "ai-slop/csharp-linq-count",
+      "ai-slop/csharp-index-loop",
+      "ai-slop/csharp-if-ladder",
+      "ai-slop/csharp-string-concat-in-loop",
+      "ai-slop/java-broad-throws",
+      "ai-slop/scala-broad-catch",
+      "ai-slop/cpp-not-implemented",
+      "ai-slop/cpp-using-namespace-std-in-header",
+      "ai-slop/cpp-c-style-cast",
+      "ai-slop/cpp-manual-delete",
+      "ai-slop/cpp-iostream-leftover",
+      "ai-slop/cpp-null-literal",
+      "ai-slop/cpp-define-constant",
+      "ai-slop/cpp-endl-in-stream"
+    ],
+    "security": [
+      "security/hardcoded-secret",
+      "security/vulnerable-dependency",
+      "security/eval",
+      "security/innerhtml",
+      "security/dangerously-set-innerhtml",
+      "security/sql-injection",
+      "security/shell-injection",
+      "security/unsafe-deserialization",
+      "security/unsafe-c-call",
+      "security/dependency-audit-skipped",
+      "security/jvm-analysis-failed"
+    ]
+  },
+  "engineDefinitions": {
+    "format": {
+      "label": "Formatting",
+      "description": "Whitespace, indentation, line wrapping, and import ordering"
+    },
+    "lint": {
+      "label": "Linting",
+      "description": "Static analysis for likely bugs and bad patterns"
+    },
+    "code-quality": {
+      "label": "Code Quality",
+      "description": "Complexity limits, dead code detection, and duplication checks"
+    },
+    "ai-slop": {
+      "label": "AI Slop",
+      "description": "Narrative comments, dead patterns, unsafe type casts, TODO stubs, generic names"
+    },
+    "architecture": {
+      "label": "Architecture",
+      "description": "Project-specific import and layering rules"
+    },
+    "security": {
+      "label": "Security",
+      "description": "Secret leaks, risky APIs, and dependency vulnerabilities"
+    }
+  },
+  "scoreImpacts": {
+    "formatting": {
+      "tier": "mechanical",
+      "multiplier": 0.5,
+      "cap": 12,
+      "rationale": "Formatter output is mechanical cleanup."
+    },
+    "import-order": {
+      "tier": "mechanical",
+      "multiplier": 0.5,
+      "cap": 12,
+      "rationale": "Import ordering is mechanical cleanup."
+    },
+    "python-formatting": {
+      "tier": "mechanical",
+      "multiplier": 0.5,
+      "cap": 12,
+      "rationale": "Python formatter output is mechanical cleanup."
+    },
+    "go-formatting": {
+      "tier": "mechanical",
+      "multiplier": 0.5,
+      "cap": 12,
+      "rationale": "Go formatter output is mechanical cleanup."
+    },
+    "rust-formatting": {
+      "tier": "mechanical",
+      "multiplier": 0.5,
+      "cap": 12,
+      "rationale": "Rust formatter output is mechanical cleanup."
+    },
+    "ruby-formatting": {
+      "tier": "mechanical",
+      "multiplier": 0.5,
+      "cap": 12,
+      "rationale": "Ruby formatter output is mechanical cleanup."
+    },
+    "php-formatting": {
+      "tier": "mechanical",
+      "multiplier": 0.5,
+      "cap": 12,
+      "rationale": "PHP formatter output is mechanical cleanup."
+    },
+    "csharp-formatting": {
+      "tier": "mechanical",
+      "multiplier": 0.5,
+      "cap": 12,
+      "rationale": "C# formatter output is mechanical cleanup."
+    },
+    "code-quality/duplicate-block": {
+      "tier": "maintainability",
+      "multiplier": 0.75,
+      "cap": 24,
+      "rationale": "Large copy-paste blocks are real maintenance debt, but repeated blocks are less severe than defects."
+    },
+    "code-quality/repeated-chained-call": {
+      "tier": "maintainability",
+      "multiplier": 0.75,
+      "cap": 24,
+      "rationale": "Repeated call chains hurt readability and change safety without usually being runtime defects."
+    },
+    "code-quality/unused-declaration": {
+      "tier": "mechanical",
+      "multiplier": 0.5,
+      "cap": 16,
+      "rationale": "Unused declarations are cleanup work and often removable, so they should not dominate the score."
+    },
+    "complexity/file-too-large": {
+      "tier": "style",
+      "multiplier": 0.5,
+      "cap": 8,
+      "rationale": "Large files are reviewability pressure, but size alone is not a confirmed defect."
+    },
+    "complexity/function-too-long": {
+      "tier": "style",
+      "multiplier": 0.5,
+      "cap": 8,
+      "rationale": "Long functions are maintainability pressure, but length alone is not a confirmed defect."
+    },
+    "complexity/deep-nesting": {
+      "tier": "maintainability",
+      "multiplier": 0.75,
+      "cap": 24,
+      "rationale": "Deep nesting makes behavior harder to reason about and is more actionable than pure size."
+    },
+    "complexity/too-many-params": {
+      "tier": "maintainability",
+      "multiplier": 0.75,
+      "cap": 24,
+      "rationale": "Large parameter lists hurt call-site safety but usually need intentional refactoring."
+    },
+    "knip/files": {
+      "tier": "mechanical",
+      "multiplier": 0.5,
+      "cap": 16,
+      "rationale": "Unused files are cleanup work and can repeat heavily in stale repos."
+    },
+    "knip/dependencies": {
+      "tier": "mechanical",
+      "multiplier": 0.5,
+      "cap": 16,
+      "rationale": "Unused production dependencies are cleanup and supply-chain surface, but usually mechanical."
+    },
+    "knip/devDependencies": {
+      "tier": "mechanical",
+      "multiplier": 0.5,
+      "cap": 16,
+      "rationale": "Unused dev dependencies are low-risk cleanup."
+    },
+    "knip/unlisted": {
+      "tier": "strict",
+      "multiplier": 1,
+      "rationale": "A used package missing from the manifest can break installs and CI."
+    },
+    "knip/unresolved": {
+      "tier": "strict",
+      "multiplier": 1,
+      "rationale": "An unresolved import is a high-confidence build/runtime failure."
+    },
+    "knip/binaries": {
+      "tier": "mechanical",
+      "multiplier": 0.5,
+      "cap": 16,
+      "rationale": "Unused package binaries are manifest cleanup."
+    },
+    "knip/exports": {
+      "tier": "mechanical",
+      "multiplier": 0.5,
+      "cap": 16,
+      "rationale": "Unused exports are public-surface cleanup and can be noisy in libraries."
+    },
+    "knip/types": {
+      "tier": "mechanical",
+      "multiplier": 0.5,
+      "cap": 16,
+      "rationale": "Unused exported types are low-risk cleanup."
+    },
+    "knip/duplicates": {
+      "tier": "maintainability",
+      "multiplier": 0.75,
+      "cap": 24,
+      "rationale": "Duplicate exports are real API hygiene issues."
+    },
+    "ruff/unsupported-rules": {
+      "tier": "advisory",
+      "multiplier": 0,
+      "rationale": "This notice describes the packaged Python engine rule coverage."
+    },
+    "knip/skipped": {
+      "tier": "advisory",
+      "multiplier": 0.25,
+      "cap": 8,
+      "rationale": "A skipped unused code check is visibility loss, not evidence of dead code."
+    },
+    "security/hardcoded-secret": {
+      "tier": "strict",
+      "multiplier": 1,
+      "rationale": "Secret-looking source literals are high-risk."
+    },
+    "security/vulnerable-dependency": {
+      "tier": "strict",
+      "multiplier": 1,
+      "rationale": "Known vulnerabilities deserve full impact even when remediation varies."
+    },
+    "security/eval": {
+      "tier": "strict",
+      "multiplier": 1,
+      "rationale": "Dynamic code execution can run attacker-controlled input."
+    },
+    "security/innerhtml": {
+      "tier": "strict",
+      "multiplier": 1,
+      "rationale": "Raw HTML assignment can become XSS."
+    },
+    "security/dangerously-set-innerhtml": {
+      "tier": "strict",
+      "multiplier": 1,
+      "rationale": "React raw HTML escape hatches can become XSS."
+    },
+    "security/sql-injection": {
+      "tier": "strict",
+      "multiplier": 1,
+      "rationale": "Interpolated SQL can become data exfiltration or mutation."
+    },
+    "security/shell-injection": {
+      "tier": "strict",
+      "multiplier": 1,
+      "rationale": "Interpolated shell commands can become command execution."
+    },
+    "security/unsafe-deserialization": {
+      "tier": "strict",
+      "multiplier": 1,
+      "rationale": "Deserializing untrusted data with a legacy .NET formatter can become remote code execution."
+    },
+    "security/unsafe-c-call": {
+      "tier": "strict",
+      "multiplier": 1,
+      "rationale": "Unbounded C string and process calls can become buffer overflows or command execution."
+    },
+    "security/dependency-audit-skipped": {
+      "tier": "advisory",
+      "multiplier": 0.25,
+      "cap": 8,
+      "rationale": "An unavailable audit is visibility loss, not evidence of a vulnerability."
+    },
+    "security/jvm-analysis-failed": {
+      "tier": "advisory",
+      "multiplier": 0.25,
+      "cap": 8,
+      "rationale": "Incomplete JVM coverage requires tool or report configuration."
+    },
+    "dotnet/projects-skipped": {
+      "tier": "advisory",
+      "multiplier": 0.25,
+      "cap": 8,
+      "rationale": "Skipping unrestored C# projects is visibility loss, not evidence of a defect."
+    },
+    "cppcheck/chunks-skipped": {
+      "tier": "advisory",
+      "multiplier": 0.25,
+      "cap": 8,
+      "rationale": "A skipped cppcheck chunk is visibility loss, not evidence that the skipped files have a defect."
+    },
+    "eslint/no-undef": {
+      "tier": "strict",
+      "multiplier": 1,
+      "rationale": "Undefined identifiers are high-confidence runtime failures."
+    },
+    "eslint/no-unused-vars": {
+      "tier": "mechanical",
+      "multiplier": 0.5,
+      "cap": 16,
+      "rationale": "Unused variables are mechanical cleanup."
+    },
+    "eslint/no-unassigned-vars": {
+      "tier": "strict",
+      "multiplier": 1,
+      "rationale": "Variables that are never assigned point to broken logic."
+    },
+    "eslint/no-empty": {
+      "tier": "style",
+      "multiplier": 0.5,
+      "cap": 8,
+      "rationale": "Empty blocks can be intentional placeholders but should be reviewed."
+    },
+    "eslint/no-useless-escape": {
+      "tier": "mechanical",
+      "multiplier": 0.5,
+      "cap": 16,
+      "rationale": "Useless escapes are mechanical cleanup."
+    },
+    "eslint/no-unused-expressions": {
+      "tier": "maintainability",
+      "multiplier": 0.75,
+      "cap": 24,
+      "rationale": "Unused expressions often indicate dropped logic."
+    },
+    "eslint/no-shadow-restricted-names": {
+      "tier": "strict",
+      "multiplier": 1,
+      "rationale": "Shadowing restricted names can break runtime behavior."
+    },
+    "eslint/no-constant-binary-expression": {
+      "tier": "strict",
+      "multiplier": 1,
+      "rationale": "Constant binary expressions usually indicate broken conditions."
+    },
+    "eslint/no-unsafe-optional-chaining": {
+      "tier": "strict",
+      "multiplier": 1,
+      "rationale": "Unsafe optional chaining can throw at runtime."
+    },
+    "eslint/require-yield": {
+      "tier": "maintainability",
+      "multiplier": 0.75,
+      "cap": 24,
+      "rationale": "Generators without yield are API-shape mistakes."
+    },
+    "import/no-duplicates": {
+      "tier": "mechanical",
+      "multiplier": 0.5,
+      "cap": 16,
+      "rationale": "Duplicate import paths are mechanical cleanup."
+    },
+    "import/default": {
+      "tier": "strict",
+      "multiplier": 1,
+      "rationale": "Missing default exports can break module loading."
+    },
+    "import/named": {
+      "tier": "strict",
+      "multiplier": 1,
+      "rationale": "Missing named exports can break module loading."
+    },
+    "import/namespace": {
+      "tier": "strict",
+      "multiplier": 1,
+      "rationale": "Invalid namespace imports can break module loading."
+    },
+    "typescript-eslint/triple-slash-reference": {
+      "tier": "mechanical",
+      "multiplier": 0.5,
+      "cap": 16,
+      "rationale": "Triple-slash references are usually cleanup in modern TypeScript projects."
+    },
+    "unicorn/no-useless-fallback-in-spread": {
+      "tier": "maintainability",
+      "multiplier": 0.75,
+      "cap": 24,
+      "rationale": "Useless fallbacks add noise."
+    },
+    "unicorn/prefer-string-starts-ends-with": {
+      "tier": "mechanical",
+      "multiplier": 0.5,
+      "cap": 16,
+      "rationale": "String predicate preferences are mechanical readability cleanup."
+    },
+    "unicorn/no-invalid-remove-event-listener": {
+      "tier": "strict",
+      "multiplier": 1,
+      "rationale": "Invalid event listener removal can leave behavior broken."
+    },
+    "unicorn/no-empty-file": {
+      "tier": "mechanical",
+      "multiplier": 0.5,
+      "cap": 16,
+      "rationale": "Empty files are cleanup work."
+    },
+    "unicorn/no-useless-length-check": {
+      "tier": "maintainability",
+      "multiplier": 0.75,
+      "cap": 24,
+      "rationale": "Useless length checks add dead branches."
+    },
+    "unicorn/no-new-array": {
+      "tier": "maintainability",
+      "multiplier": 0.75,
+      "cap": 24,
+      "rationale": "Avoiding new Array prevents sparse-array mistakes."
+    },
+    "unicorn/no-useless-spread": {
+      "tier": "maintainability",
+      "multiplier": 0.75,
+      "cap": 24,
+      "rationale": "Useless spreads add noise and allocation."
+    },
+    "unicorn/no-single-promise-in-promise-methods": {
+      "tier": "maintainability",
+      "multiplier": 0.75,
+      "cap": 24,
+      "rationale": "Single-element Promise combinators add unnecessary structure."
+    },
+    "ai-slop/trivial-comment": {
+      "tier": "style",
+      "multiplier": 0.5,
+      "cap": 8,
+      "rationale": "Restating comments are style noise; keep the finding visible but score gently."
+    },
+    "ai-slop/swallowed-exception": {
+      "tier": "strict",
+      "multiplier": 1,
+      "rationale": "Swallowed failures hide real broken states and deserve full scoring impact."
+    },
+    "ai-slop/silent-recovery": {
+      "tier": "strict",
+      "multiplier": 1,
+      "rationale": "Logging/defaulting and continuing can corrupt behavior unless handled intentionally."
+    },
+    "ai-slop/meta-comment": {
+      "tier": "style",
+      "multiplier": 0.5,
+      "cap": 8,
+      "rationale": "Process narration is cleanup noise and should not make a healthy repo look broken."
+    },
+    "ai-slop/hidden-fallback": {
+      "tier": "maintainability",
+      "multiplier": 0.75,
+      "cap": 24,
+      "rationale": "Safe-looking defaults that hide missing or failed state deserve explicit review."
+    },
+    "ai-slop/redundant-try-catch": {
+      "tier": "maintainability",
+      "multiplier": 0.75,
+      "cap": 24,
+      "rationale": "Redundant error plumbing adds noise but is usually not a runtime defect."
+    },
+    "ai-slop/redundant-type-coercion": {
+      "tier": "maintainability",
+      "multiplier": 0.75,
+      "cap": 24,
+      "rationale": "Redundant coercion is cleanup and readability debt."
+    },
+    "ai-slop/duplicate-type-declaration": {
+      "tier": "maintainability",
+      "multiplier": 0.75,
+      "cap": 24,
+      "rationale": "Duplicate types create drift risk but usually need intentional consolidation."
+    },
+    "ai-slop/thin-wrapper": {
+      "tier": "maintainability",
+      "multiplier": 0.75,
+      "cap": 24,
+      "rationale": "Thin wrappers add abstraction debt without usually changing behavior."
+    },
+    "ai-slop/generic-naming": {
+      "tier": "advisory",
+      "multiplier": 0.25,
+      "cap": 8,
+      "rationale": "Vague names are weak signals and often subjective."
+    },
+    "ai-slop/unused-import": {
+      "tier": "mechanical",
+      "multiplier": 0.5,
+      "cap": 16,
+      "rationale": "Unused imports are mechanical cleanup."
+    },
+    "ai-slop/unused-css": {
+      "tier": "style",
+      "multiplier": 0.5,
+      "cap": 8,
+      "rationale": "Dead CSS classes are cleanup, not correctness bugs, and dynamic usage can make detection lower-confidence."
+    },
+    "ai-slop/console-leftover": {
+      "tier": "style",
+      "multiplier": 0.5,
+      "cap": 8,
+      "rationale": "Leftover debug output is visible cleanup unless it leaks sensitive data."
+    },
+    "ai-slop/todo-stub": {
+      "tier": "standard",
+      "multiplier": 1,
+      "rationale": "Unresolved TODO/stub markers often indicate unfinished behavior."
+    },
+    "ai-slop/unreachable-code": {
+      "tier": "strict",
+      "multiplier": 1,
+      "rationale": "Unreachable code is a high-confidence logic defect."
+    },
+    "ai-slop/constant-condition": {
+      "tier": "strict",
+      "multiplier": 1,
+      "rationale": "Constant conditions usually indicate broken branches."
+    },
+    "ai-slop/empty-function": {
+      "tier": "standard",
+      "multiplier": 1,
+      "rationale": "Empty functions may be intentional shims, but often indicate placeholder behavior."
+    },
+    "ai-slop/unsafe-type-assertion": {
+      "tier": "maintainability",
+      "multiplier": 0.75,
+      "cap": 24,
+      "rationale": "Unsafe casts bypass type checks and can hide real data-shape bugs."
+    },
+    "ai-slop/double-type-assertion": {
+      "tier": "strict",
+      "multiplier": 1,
+      "rationale": "Double assertions deliberately force types through unknown/any and deserve strong impact."
+    },
+    "ai-slop/ts-directive": {
+      "tier": "style",
+      "multiplier": 0.5,
+      "cap": 8,
+      "rationale": "TypeScript suppressions need review, but individual directives can be intentional debt."
+    },
+    "ai-slop/unknown-directive": {
+      "tier": "style",
+      "multiplier": 0.5,
+      "cap": 8,
+      "rationale": "A misspelled suppression is a config mistake; surface it without heavy scoring impact."
+    },
+    "ai-slop/narrative-comment": {
+      "tier": "style",
+      "multiplier": 0.5,
+      "cap": 8,
+      "rationale": "Narrative comments are cleanup/style findings rather than defects."
+    },
+    "ai-slop/duplicate-requirement": {
+      "tier": "mechanical",
+      "multiplier": 0.5,
+      "cap": 16,
+      "rationale": "Identical dependency entries are redundant."
+    },
+    "ai-slop/duplicate-import": {
+      "tier": "mechanical",
+      "multiplier": 0.5,
+      "cap": 16,
+      "rationale": "Duplicate imports are mechanical cleanup."
+    },
+    "ai-slop/hardcoded-url": {
+      "tier": "advisory",
+      "multiplier": 0.25,
+      "cap": 4,
+      "rationale": "Hardcoded URLs are medium-confidence config signals and can be intentional canonical URLs."
+    },
+    "ai-slop/hardcoded-id": {
+      "tier": "advisory",
+      "multiplier": 0.25,
+      "cap": 4,
+      "rationale": "Hardcoded provider IDs are config signals, but not all IDs are equally risky."
+    },
+    "ai-slop/python-bare-except": {
+      "tier": "strict",
+      "multiplier": 1,
+      "rationale": "Bare except catches system exits and hides real failures."
+    },
+    "ai-slop/python-broad-except": {
+      "tier": "standard",
+      "multiplier": 1,
+      "rationale": "Broad exception handling is risky but sometimes intentional at boundaries."
+    },
+    "ai-slop/python-mutable-default": {
+      "tier": "strict",
+      "multiplier": 1,
+      "rationale": "Mutable defaults are a high-confidence Python behavior bug."
+    },
+    "ai-slop/python-print-debug": {
+      "tier": "style",
+      "multiplier": 0.5,
+      "cap": 8,
+      "rationale": "Debug print output is cleanup unless it leaks sensitive data."
+    },
+    "ai-slop/python-range-len-loop": {
+      "tier": "advisory",
+      "multiplier": 0.25,
+      "cap": 8,
+      "rationale": "Index loops are style/readability signals and often not harmful."
+    },
+    "ai-slop/python-chained-dict-get": {
+      "tier": "maintainability",
+      "multiplier": 0.75,
+      "cap": 24,
+      "rationale": "Chained dict fallback hides shape assumptions and deserves review."
+    },
+    "ai-slop/python-repetitive-dispatch": {
+      "tier": "maintainability",
+      "multiplier": 0.75,
+      "cap": 24,
+      "rationale": "Repetitive dispatch ladders create maintainability debt."
+    },
+    "ai-slop/python-isinstance-ladder": {
+      "tier": "maintainability",
+      "multiplier": 0.75,
+      "cap": 24,
+      "rationale": "Long isinstance ladders are brittle polymorphism but not immediate defects."
+    },
+    "ai-slop/go-library-panic": {
+      "tier": "maintainability",
+      "multiplier": 0.75,
+      "cap": 24,
+      "rationale": "Go panics in libraries deserve review, but compiler/runtime invariants and test helpers make this lower-confidence than a confirmed defect."
+    },
+    "ai-slop/rust-non-test-unwrap": {
+      "tier": "strict",
+      "multiplier": 1,
+      "rationale": "Production unwrap can panic instead of handling expected failure."
+    },
+    "ai-slop/rust-todo-stub": {
+      "tier": "standard",
+      "multiplier": 1,
+      "rationale": "Rust todo/unimplemented stubs represent unfinished behavior."
+    },
+    "ai-slop/hallucinated-import": {
+      "tier": "strict",
+      "multiplier": 1,
+      "rationale": "Imports missing from the manifest are high-confidence install/runtime failures."
+    },
+    "ai-slop/tautological-test": {
+      "tier": "standard",
+      "multiplier": 1,
+      "rationale": "Literal-success assertions are high-confidence test gaps but do not break production directly."
+    },
+    "ai-slop/csharp-not-implemented": {
+      "tier": "standard",
+      "multiplier": 1,
+      "rationale": "NotImplementedException stubs usually indicate unfinished behavior."
+    },
+    "ai-slop/csharp-async-void": {
+      "tier": "standard",
+      "multiplier": 1,
+      "rationale": "async void can't be awaited and its exceptions crash the process."
+    },
+    "ai-slop/csharp-sync-over-async": {
+      "tier": "standard",
+      "multiplier": 1,
+      "rationale": "Blocking on a Task with .Result/.Wait() risks deadlock and burns a thread."
+    },
+    "ai-slop/csharp-suppressed-warning": {
+      "tier": "maintainability",
+      "multiplier": 0.75,
+      "cap": 24,
+      "rationale": "Unjustified warning suppression hides analyzer findings rather than fixing them."
+    },
+    "ai-slop/csharp-empty-catch-rethrow": {
+      "tier": "mechanical",
+      "multiplier": 0.5,
+      "cap": 16,
+      "rationale": "catch (...) { throw; } is pure noise with no behavior change - mechanical cleanup."
+    },
+    "ai-slop/csharp-null-forgiving": {
+      "tier": "maintainability",
+      "multiplier": 0.75,
+      "cap": 24,
+      "rationale": "The null-forgiving ! silences nullable safety without proving the value is non-null."
+    },
+    "ai-slop/csharp-console-leftover": {
+      "tier": "style",
+      "multiplier": 0.5,
+      "cap": 8,
+      "rationale": "Leftover Console/Debug/Trace output is visible cleanup unless it leaks sensitive data."
+    },
+    "ai-slop/csharp-redundant-doc-comment": {
+      "tier": "style",
+      "multiplier": 0.5,
+      "cap": 8,
+      "rationale": "XML-doc that restates the member name is a cleanup/style finding, not a defect."
+    },
+    "ai-slop/csharp-broad-catch": {
+      "tier": "standard",
+      "multiplier": 1,
+      "rationale": "catch (Exception) buries specific failures, though it is sometimes intentional at boundaries."
+    },
+    "ai-slop/java-broad-throws": {
+      "tier": "standard",
+      "multiplier": 1,
+      "rationale": "throws Exception hides which failures callers must handle, though framework callbacks sometimes require it."
+    },
+    "ai-slop/scala-broad-catch": {
+      "tier": "standard",
+      "multiplier": 1,
+      "rationale": "catching Throwable or Exception buries specific failures, though it is sometimes intentional at boundaries."
+    },
+    "ai-slop/csharp-linq-count": {
+      "tier": "advisory",
+      "multiplier": 0.25,
+      "cap": 8,
+      "rationale": "Comparing .Count() to 0/1 is a readability/perf idiom signal, often harmless."
+    },
+    "ai-slop/csharp-index-loop": {
+      "tier": "advisory",
+      "multiplier": 0.25,
+      "cap": 8,
+      "rationale": "Index for-loops over .Length/.Count are style/readability signals, often not harmful."
+    },
+    "ai-slop/csharp-if-ladder": {
+      "tier": "maintainability",
+      "multiplier": 0.75,
+      "cap": 24,
+      "rationale": "Repeated if/else-if ladders dispatching on one value create maintainability debt."
+    },
+    "ai-slop/csharp-string-concat-in-loop": {
+      "tier": "maintainability",
+      "multiplier": 0.75,
+      "cap": 24,
+      "rationale": "Repeated string += in a loop is O(n^2) allocation churn; a StringBuilder is the fix."
+    },
+    "ai-slop/cpp-not-implemented": {
+      "tier": "standard",
+      "multiplier": 1,
+      "rationale": "Stubs that throw or assert 'not implemented' usually indicate unfinished behavior."
+    },
+    "ai-slop/cpp-using-namespace-std-in-header": {
+      "tier": "maintainability",
+      "multiplier": 0.75,
+      "cap": 24,
+      "rationale": "A using-directive at header scope leaks std names into every includer, a hygiene debt."
+    },
+    "ai-slop/cpp-c-style-cast": {
+      "tier": "style",
+      "multiplier": 0.5,
+      "cap": 8,
+      "rationale": "A C-style cast in C++ is a cleanup/style finding; a named cast makes intent explicit."
+    },
+    "ai-slop/cpp-manual-delete": {
+      "tier": "maintainability",
+      "multiplier": 0.75,
+      "cap": 24,
+      "rationale": "Manual delete is a memory-safety hazard; RAII/smart pointers own the resource instead."
+    },
+    "ai-slop/cpp-iostream-leftover": {
+      "tier": "style",
+      "multiplier": 0.5,
+      "cap": 8,
+      "rationale": "Leftover std::cout/std::cerr in library code is visible cleanup unless it leaks data."
+    },
+    "ai-slop/cpp-null-literal": {
+      "tier": "style",
+      "multiplier": 0.5,
+      "cap": 8,
+      "rationale": "NULL versus nullptr is a modernization/style finding; nullptr avoids integer-overload pitfalls."
+    },
+    "ai-slop/cpp-define-constant": {
+      "tier": "style",
+      "multiplier": 0.5,
+      "cap": 8,
+      "rationale": "A macro constant instead of constexpr is a style/hygiene finding, not a behavior bug."
+    },
+    "ai-slop/cpp-endl-in-stream": {
+      "tier": "style",
+      "multiplier": 0.5,
+      "cap": 8,
+      "rationale": "std::endl versus '\\n' is a minor performance/style finding from redundant flushes."
+    }
+  },
+  "wildcards": {
+    "oxlint/": {
+      "tier": "standard",
+      "multiplier": 1,
+      "rationale": "External oxlint rule uses standard lint impact."
+    },
+    "ruff/": {
+      "tier": "standard",
+      "multiplier": 1,
+      "rationale": "External ruff rule uses standard lint impact."
+    },
+    "go/": {
+      "tier": "standard",
+      "multiplier": 1,
+      "rationale": "External Go lint rule uses standard lint impact."
+    },
+    "clippy/": {
+      "tier": "standard",
+      "multiplier": 1,
+      "rationale": "External clippy rule uses standard lint impact."
+    },
+    "rubocop/": {
+      "tier": "standard",
+      "multiplier": 1,
+      "rationale": "External rubocop rule uses standard lint impact."
+    },
+    "pmd/": {
+      "tier": "standard",
+      "multiplier": 1,
+      "rationale": "External PMD rule uses standard lint impact."
+    },
+    "spotbugs/": {
+      "tier": "standard",
+      "multiplier": 1,
+      "rationale": "Compiled Java and Scala findings retain the analyzer severity."
+    },
+    "checkstyle/": {
+      "tier": "standard",
+      "multiplier": 1,
+      "rationale": "External Checkstyle rule uses standard lint impact."
+    },
+    "typescript/": {
+      "tier": "strict",
+      "multiplier": 1,
+      "rationale": "TypeScript compiler diagnostics can break builds."
+    },
+    "expo-doctor/": {
+      "tier": "maintainability",
+      "multiplier": 0.75,
+      "cap": 24,
+      "rationale": "Expo Doctor findings are project-configuration hygiene."
+    }
+  },
+  "defaultImpact": {
+    "tier": "standard",
+    "multiplier": 1,
+    "rationale": "Unclassified external rule uses standard impact."
+  },
+  "labels": {
+    "formatting": "File needs standard formatter output.",
+    "import-order": "Imports need deterministic ordering.",
+    "python-formatting": "Python file needs ruff formatting.",
+    "go-formatting": "Go file needs gofmt.",
+    "rust-formatting": "Rust file needs rustfmt.",
+    "ruby-formatting": "Ruby file needs rubocop formatting.",
+    "php-formatting": "PHP file needs php-cs-fixer formatting.",
+    "csharp-formatting": "C# file needs dotnet format.",
+    "cpp-formatting": "Cpp formatting",
+    "oxlint/*": "JavaScript/TypeScript lint finding from oxlint.",
+    "ruff/*": "Python lint finding from ruff.",
+    "go/*": "Go lint finding from bundled checks.",
+    "clippy/*": "Rust lint finding from clippy.",
+    "rubocop/*": "Ruby lint finding from rubocop.",
+    "typescript/*": "TypeScript compiler finding.",
+    "dotnet/*": "*",
+    "cppcheck/*": "*",
+    "clang-tidy/*": "*",
+    "knip/files": "Source file is not imported or referenced.",
+    "knip/dependencies": "Production dependency is listed but unused.",
+    "knip/devDependencies": "Dev dependency is listed but unused.",
+    "knip/unlisted": "Code imports a package missing from package.json.",
+    "knip/unresolved": "Import cannot be resolved from the project.",
+    "knip/binaries": "Package binary is listed but unused.",
+    "knip/exports": "Exported value is not imported anywhere.",
+    "knip/types": "Exported type is not imported anywhere.",
+    "knip/duplicates": "Same export is declared more than once.",
+    "knip/skipped": "Knip is not set up or could not run, so unused code was not checked.",
+    "code-quality/duplicate-block": "Large repeated code block should be shared or simplified.",
+    "code-quality/repeated-chained-call": "Same chained call is repeated instead of stored once.",
+    "code-quality/unused-declaration": "Declared symbol is not referenced.",
+    "complexity/file-too-large": "File is large enough to be hard to review safely.",
+    "complexity/function-too-long": "Function is doing too much in one body.",
+    "complexity/deep-nesting": "Nested branches make the path hard to follow.",
+    "complexity/too-many-params": "Function takes more arguments than readers can track.",
+    "ai-slop/trivial-comment": "Comment repeats obvious code instead of explaining intent.",
+    "ai-slop/swallowed-exception": "Catch block hides an error without handling it.",
+    "ai-slop/silent-recovery": "Error path logs or defaults, then continues as if safe.",
+    "ai-slop/meta-comment": "Comment describes editing steps, plans, or generated-code process.",
+    "ai-slop/hidden-fallback": "Hidden fallback",
+    "ai-slop/redundant-try-catch": "try/catch only rethrows or adds no useful handling.",
+    "ai-slop/redundant-type-coercion": "Conversion does not change the value meaningfully.",
+    "ai-slop/duplicate-type-declaration": "Same exported type shape appears more than once.",
+    "ai-slop/thin-wrapper": "Wrapper function adds no behavior or clearer contract.",
+    "ai-slop/generic-naming": "Name is too vague to explain its role.",
+    "ai-slop/unused-import": "Imported symbol is never used.",
+    "ai-slop/unused-css": "Custom CSS class is defined but never referenced anywhere in the codebase.",
+    "ai-slop/console-leftover": "console/debug output was left in application code.",
+    "ai-slop/todo-stub": "TODO/FIXME/stub marks unfinished behavior.",
+    "ai-slop/unreachable-code": "Code path cannot execute.",
+    "ai-slop/constant-condition": "Condition is always true or always false.",
+    "ai-slop/empty-function": "Function body is empty or placeholder-only.",
+    "ai-slop/unsafe-type-assertion": "Type assertion bypasses useful checking.",
+    "ai-slop/double-type-assertion": "Value is cast through unknown/any to force a type.",
+    "ai-slop/ts-directive": "TypeScript error is suppressed with a directive.",
+    "ai-slop/unknown-directive": "An aislop-ignore comment uses a scope aislop does not recognise, so it suppresses nothing.",
+    "ai-slop/narrative-comment": "Comment narrates implementation instead of adding context.",
+    "ai-slop/duplicate-import": "Same module is imported more than once.",
+    "ai-slop/duplicate-requirement": "Identical dependency entry appears twice in one file.",
+    "ai-slop/hardcoded-url": "URL-like value is embedded directly in code.",
+    "ai-slop/hardcoded-id": "Provider/account/test ID is embedded directly in code.",
+    "ai-slop/python-bare-except": "Bare except catches everything, including system exits.",
+    "ai-slop/python-broad-except": "Broad exception catch hides specific failure modes.",
+    "ai-slop/python-mutable-default": "Mutable default argument is shared across calls.",
+    "ai-slop/python-print-debug": "print/debug output was left in Python source.",
+    "ai-slop/python-range-len-loop": "Loop uses indexes where direct iteration is clearer.",
+    "ai-slop/python-chained-dict-get": "Nested get chain hides shape assumptions.",
+    "ai-slop/python-repetitive-dispatch": "Repeated if/elif dispatch should be table-driven.",
+    "ai-slop/python-isinstance-ladder": "Long isinstance ladder is brittle polymorphism.",
+    "ai-slop/go-library-panic": "Library code panics instead of returning an error.",
+    "ai-slop/rust-non-test-unwrap": "Production Rust uses unwrap instead of handling failure.",
+    "ai-slop/rust-todo-stub": "Rust todo!/unimplemented! leaves behavior unfinished.",
+    "ai-slop/hallucinated-import": "Import names a package not declared by the project.",
+    "ai-slop/tautological-test": "Test compares fixed literals and therefore cannot fail.",
+    "ai-slop/csharp-not-implemented": "NotImplementedException stub",
+    "ai-slop/csharp-redundant-doc-comment": "Redundant XML-doc summary",
+    "ai-slop/csharp-async-void": "async void (not an event handler)",
+    "ai-slop/csharp-sync-over-async": "Sync-over-async (.Result/.Wait)",
+    "ai-slop/csharp-suppressed-warning": "Unjustified warning suppression",
+    "ai-slop/csharp-empty-catch-rethrow": "Empty catch that only rethrows",
+    "ai-slop/csharp-null-forgiving": "Null-forgiving ! operator",
+    "ai-slop/csharp-console-leftover": "Console/Debug/Trace output leftover",
+    "ai-slop/csharp-broad-catch": "Broad catch (Exception)",
+    "ai-slop/csharp-linq-count": "LINQ .Count() instead of .Any()",
+    "ai-slop/csharp-index-loop": "Index for-loop better as foreach",
+    "ai-slop/csharp-if-ladder": "if/else-if ladder better as switch",
+    "ai-slop/csharp-string-concat-in-loop": "String += in a loop (use StringBuilder)",
+    "ai-slop/java-broad-throws": "Broad throws (Exception)",
+    "ai-slop/scala-broad-catch": "Broad catch (Throwable)",
+    "ai-slop/cpp-not-implemented": "C++ stub throws/asserts not-implemented",
+    "ai-slop/cpp-using-namespace-std-in-header": "using namespace std in a header",
+    "ai-slop/cpp-c-style-cast": "C-style cast in C++ code",
+    "ai-slop/cpp-manual-delete": "Manual delete; prefer a smart pointer",
+    "ai-slop/cpp-iostream-leftover": "std::cout/cerr left in library code",
+    "ai-slop/cpp-null-literal": "NULL in C++; prefer nullptr",
+    "ai-slop/cpp-define-constant": "#define constant; prefer constexpr",
+    "ai-slop/cpp-endl-in-stream": "std::endl flushes; prefer '\\n'",
+    "security/hardcoded-secret": "Secret-looking token is embedded in source.",
+    "security/vulnerable-dependency": "Dependency audit reported a known vulnerability.",
+    "security/eval": "Dynamic code execution can run attacker-controlled input.",
+    "security/innerhtml": "Raw HTML assignment can introduce XSS.",
+    "security/dangerously-set-innerhtml": "React raw HTML escape hatch can introduce XSS.",
+    "security/sql-injection": "SQL is built from interpolated or concatenated input.",
+    "security/shell-injection": "Shell command is built from unsanitized input.",
+    "security/unsafe-deserialization": "Legacy .NET formatter can deserialize arbitrary types (RCE).",
+    "security/unsafe-c-call": "Unbounded C string/exec function with buffer-overflow or shell risk.",
+    "security/dependency-audit-skipped": "Audit could not run because inputs/tools are missing.",
+    "security/jvm-analysis-failed": "An enabled JVM analyzer or report import did not complete successfully."
+  }
+}

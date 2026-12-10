@@ -1,0 +1,14 @@
+{
+  "asyncfixer": {
+    "version": "2.1.0",
+    "sha512": "f5ec48bd26de081aad9957920ba857f420fd531b4d6965856cf3ed7be27742a8d88b68ce3f69edf247ae7a13ab1417932578f68fff4f1f1f7db4596da56a55e5"
+  },
+  "idisposableanalyzers": {
+    "version": "4.0.8",
+    "sha512": "86f93bc4c501c14cd4b0668bebacc54ec380a75ee12a3d973b4634acd230b6cde26743c617533a613005890d2d1a7271cec03ca167337376537dac63f755f07f"
+  },
+  "meziantou.analyzer": {
+    "version": "3.0.123",
+    "sha512": "35b21e722f3f906f3f1169cad45b340a5b7904734d18c19de3c09273118790f9155f90f80e04856ce14210b2dd25a22f3644bb9a44c2047c6a38df0fa8467eb1"
+  }
+}

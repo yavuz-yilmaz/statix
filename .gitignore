@@ -1,0 +1,7 @@
+/target/
+/.aislop/history.jsonl
+/.aislop/agent/
+/benchmarks/work/
+/benchmarks/__pycache__/
+/benchmarks/.work/
+/benchmarks/results-*/

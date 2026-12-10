@@ -1,0 +1,52 @@
+[
+  {
+    "name": "clsx",
+    "repo": "lukeed/clsx",
+    "tag": "v2.1.1",
+    "commit": "925494cf31bcd97d3337aacd34e659e80cae7fe2",
+    "language": "JavaScript",
+    "license": "MIT",
+    "licenseFile": "license",
+    "extended": true
+  },
+  {
+    "name": "ky",
+    "repo": "sindresorhus/ky",
+    "tag": "v1.7.5",
+    "commit": "f9a9f3889752d033f06335868fc44877fca04953",
+    "language": "TypeScript",
+    "license": "MIT",
+    "licenseFile": "license",
+    "extended": true
+  },
+  {
+    "name": "click",
+    "repo": "pallets/click",
+    "tag": "8.2.1",
+    "commit": "fd183b2ced1cb5857784fe7fb22f4982f671f098",
+    "language": "Python",
+    "license": "BSD-3-Clause",
+    "licenseFile": "LICENSE.txt",
+    "extended": true
+  },
+  {
+    "name": "ripgrep",
+    "repo": "BurntSushi/ripgrep",
+    "tag": "14.1.1",
+    "commit": "4649aa9700619f94cf9c66876e9549d83420e16c",
+    "language": "Rust",
+    "license": "MIT OR Unlicense",
+    "licenseFile": "LICENSE-MIT",
+    "extended": false
+  },
+  {
+    "name": "undici",
+    "repo": "nodejs/undici",
+    "tag": "v7.3.0",
+    "commit": "ee02abe641e8aec8f609752dc135feadb2a8bf30",
+    "language": "JavaScript",
+    "license": "MIT",
+    "licenseFile": "LICENSE",
+    "extended": true
+  }
+]

@@ -1,0 +1,56 @@
+{
+  "name": "aisloprust-vscode",
+  "displayName": "aisloprust",
+  "description": "Surface aisloprust code-quality findings as diagnostics in VS Code by shelling out to your installed aisloprust CLI.",
+  "version": "0.1.0",
+  "publisher": "local-tools",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Linters"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "aisloprust.scanWorkspace",
+        "title": "aisloprust: Scan Workspace"
+      }
+    ],
+    "configuration": {
+      "title": "aisloprust",
+      "properties": {
+        "aisloprust.path": {
+          "type": "string",
+          "default": "aisloprust",
+          "scope": "application",
+          "description": "User-level absolute path or PATH command for the aisloprust CLI executable. Workspace settings are ignored for security."
+        },
+        "aisloprust.scanOnSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "Refresh code-quality findings when a workspace file is saved."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.4.0"
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    }
+  }
+}

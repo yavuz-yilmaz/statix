@@ -1,0 +1,20 @@
+name: aisloprust
+on:
+  push:
+  pull_request:
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    env:
+      AISLOPRUST_SOURCE: ${{ vars.AISLOPRUST_SOURCE }}
+      AISLOPRUST_REVISION: ${{ vars.AISLOPRUST_REVISION }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install aisloprust
+        shell: bash
+        run: |
+          : "${AISLOPRUST_SOURCE:?Set the AISLOPRUST_SOURCE repository variable to the Git URL of the Rust port}"
+          : "${AISLOPRUST_REVISION:?Set the AISLOPRUST_REVISION repository variable to the commit to install}"
+          cargo install --locked --git "$AISLOPRUST_SOURCE" --rev "$AISLOPRUST_REVISION" aisloprust
+      - run: aisloprust ci

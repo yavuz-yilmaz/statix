@@ -1,0 +1,22 @@
+{
+  "name": "aisloprust-framework-adapters",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./astro": "./dist/astro.js",
+    "./expo": "./dist/expo.js",
+    "./nuxt": "./dist/nuxt.js",
+    "./sveltekit": "./dist/sveltekit.js",
+    "./vite": "./dist/vite.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.0"
+  }
+}

@@ -1,0 +1,17 @@
+engines:
+  format: true
+  lint: true
+  code-quality: true
+  ai-slop: true
+  architecture: false
+  security: true
+quality:
+  knip: off
+lint:
+  ruff: project
+  typecheck: false
+  expoDoctor: false
+security:
+  audit: false
+telemetry:
+  enabled: false

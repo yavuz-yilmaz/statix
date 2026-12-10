@@ -1,0 +1,250 @@
+{
+  "exitCode": 1,
+  "report": {
+    "schemaVersion": "1",
+    "score": 61,
+    "label": "Needs Work",
+    "scoreable": true,
+    "coverage": {
+      "supportedFiles": 4,
+      "unsupportedFiles": 0,
+      "dominantUnsupported": null,
+      "scoreable": true
+    },
+    "engines": {
+      "code-quality": {
+        "issues": 1,
+        "skipped": false
+      },
+      "ai-slop": {
+        "issues": 4,
+        "skipped": false
+      },
+      "architecture": {
+        "issues": 1,
+        "skipped": false
+      },
+      "security": {
+        "issues": 0,
+        "skipped": false
+      }
+    },
+    "engineDefinitions": {
+      "format": {
+        "label": "Formatting",
+        "description": "Whitespace, indentation, line wrapping, and import ordering"
+      },
+      "lint": {
+        "label": "Linting",
+        "description": "Static analysis for likely bugs and bad patterns"
+      },
+      "code-quality": {
+        "label": "Code Quality",
+        "description": "Complexity limits, dead code detection, and duplication checks"
+      },
+      "ai-slop": {
+        "label": "AI Slop",
+        "description": "Narrative comments, dead patterns, unsafe type casts, TODO stubs, generic names"
+      },
+      "architecture": {
+        "label": "Architecture",
+        "description": "Project-specific import and layering rules"
+      },
+      "security": {
+        "label": "Security",
+        "description": "Secret leaks, risky APIs, and dependency vulnerabilities"
+      }
+    },
+    "diagnostics": [
+      {
+        "filePath": "main.py",
+        "engine": "ai-slop",
+        "rule": "ai-slop/swallowed-exception",
+        "severity": "error",
+        "message": "Bare except with pass swallows errors silently",
+        "help": "Handle errors explicitly: log with context, rethrow, or return an error value",
+        "line": 7,
+        "column": 0,
+        "category": "AI Slop",
+        "fixable": false,
+        "assessment": {
+          "kind": "ai-slop-indicator",
+          "confidence": "high",
+          "label": "AI-slop indicators"
+        },
+        "scoreImpact": {
+          "tier": "strict",
+          "multiplier": 1,
+          "rationale": "Swallowed failures hide real broken states and deserve full scoring impact."
+        },
+        "forceFixable": false
+      },
+      {
+        "filePath": "main.py",
+        "engine": "ai-slop",
+        "rule": "ai-slop/python-broad-except",
+        "severity": "warning",
+        "message": "`except Exception: pass` silently drops every exception. Failures vanish without a trace.",
+        "help": "Either narrow the exception class (`except ValueError:`), log the error, or re-raise. If you genuinely intend to swallow, add a comment naming the specific failure mode you're handling — auditors will thank you.",
+        "line": 7,
+        "column": 1,
+        "category": "AI Slop",
+        "fixable": false,
+        "assessment": {
+          "kind": "ai-slop-indicator",
+          "confidence": "medium",
+          "label": "AI-slop indicators"
+        },
+        "scoreImpact": {
+          "tier": "standard",
+          "multiplier": 1,
+          "rationale": "Broad exception handling is risky but sometimes intentional at boundaries."
+        },
+        "forceFixable": false
+      },
+      {
+        "filePath": "main.ts",
+        "engine": "architecture",
+        "rule": "arch/service-import",
+        "severity": "error",
+        "message": "Forbidden import './internal' (rule: service-import)",
+        "help": "This import is not allowed by your architecture rules",
+        "line": 1,
+        "column": 0,
+        "category": "Architecture",
+        "fixable": false,
+        "assessment": {
+          "kind": "confirmed-defect",
+          "confidence": "high",
+          "label": "confirmed defects"
+        },
+        "scoreImpact": {
+          "tier": "standard",
+          "multiplier": 1,
+          "rationale": "Unclassified external rule uses standard impact."
+        },
+        "forceFixable": false
+      },
+      {
+        "filePath": "main.ts",
+        "engine": "code-quality",
+        "rule": "complexity/too-many-params",
+        "severity": "warning",
+        "message": "Function has too many parameters (max: 6)",
+        "help": "Consider using an options object parameter",
+        "line": 3,
+        "column": 0,
+        "category": "Complexity",
+        "fixable": false,
+        "detail": "loadOptions · 7 params",
+        "assessment": {
+          "kind": "style-policy",
+          "confidence": "medium",
+          "label": "style/policy"
+        },
+        "scoreImpact": {
+          "tier": "maintainability",
+          "multiplier": 0.75,
+          "cap": 24,
+          "rationale": "Large parameter lists hurt call-site safety but usually need intentional refactoring."
+        },
+        "forceFixable": false
+      },
+      {
+        "filePath": "main.ts",
+        "engine": "ai-slop",
+        "rule": "ai-slop/unsafe-type-assertion",
+        "severity": "warning",
+        "message": "'as any' bypasses type safety",
+        "help": "Use a proper type or a more specific assertion",
+        "line": 4,
+        "column": 0,
+        "category": "AI Slop",
+        "fixable": false,
+        "assessment": {
+          "kind": "ai-slop-indicator",
+          "confidence": "medium",
+          "label": "AI-slop indicators"
+        },
+        "scoreImpact": {
+          "tier": "maintainability",
+          "multiplier": 0.75,
+          "cap": 24,
+          "rationale": "Unsafe casts bypass type checks and can hide real data-shape bugs."
+        },
+        "forceFixable": false
+      },
+      {
+        "filePath": "quality.test.ts",
+        "engine": "ai-slop",
+        "rule": "ai-slop/tautological-test",
+        "severity": "warning",
+        "message": "Tautological test assertion cannot fail",
+        "help": "Assert behavior produced by the code under test instead of comparing fixed literals.",
+        "line": 4,
+        "column": 1,
+        "category": "AI Slop",
+        "fixable": false,
+        "assessment": {
+          "kind": "ai-slop-indicator",
+          "confidence": "medium",
+          "label": "AI-slop indicators"
+        },
+        "scoreImpact": {
+          "tier": "standard",
+          "multiplier": 1,
+          "rationale": "Literal-success assertions are high-confidence test gaps but do not break production directly."
+        },
+        "forceFixable": false
+      }
+    ],
+    "findingAssessment": {
+      "rows": [
+        {
+          "kind": "ai-slop-indicator",
+          "label": "AI-slop indicators",
+          "count": 4,
+          "errors": 1,
+          "warnings": 3,
+          "info": 0,
+          "fixable": 0
+        },
+        {
+          "kind": "style-policy",
+          "label": "style/policy",
+          "count": 1,
+          "errors": 0,
+          "warnings": 1,
+          "info": 0,
+          "fixable": 0
+        },
+        {
+          "kind": "confirmed-defect",
+          "label": "confirmed defects",
+          "count": 1,
+          "errors": 1,
+          "warnings": 0,
+          "info": 0,
+          "fixable": 0
+        }
+      ],
+      "byKind": {
+        "confirmed-defect": 1,
+        "conservative-security": 0,
+        "style-policy": 1,
+        "ai-slop-indicator": 4
+      },
+      "byConfidence": {
+        "high": 2,
+        "medium": 4,
+        "low": 0
+      }
+    },
+    "summary": {
+      "errors": 2,
+      "warnings": 4,
+      "fixable": 0,
+      "files": 4
+    }
+  }
+}
