@@ -21,10 +21,14 @@ fn manifest(root: &Path) -> &'static str {
         "build.gradle",
         "build.sc",
         "build.mill",
+        ".slopdetector/config.yml",
+        ".slopdetector/config.yaml",
+        ".aislop/config.yml",
+        ".aislop/config.yaml",
     ]
     .into_iter()
     .find(|file| root.join(file).is_file())
-    .unwrap_or(".aislop/config.yml")
+    .unwrap_or(".slopdetector/config.yml")
 }
 
 fn failure(root: &Path, tool: &str, error: impl std::fmt::Display) -> Diagnostic {
@@ -34,7 +38,7 @@ fn failure(root: &Path, tool: &str, error: impl std::fmt::Display) -> Diagnostic
         Severity::Error,
         0,
         format!("{tool} did not complete: {error}"),
-        "Check JVM configuration, compiled artifacts, and tool availability. Run aislop doctor; install tools with aislop-tools --jvm-security.",
+        "Check JVM configuration, compiled artifacts, and tool availability. Run slopdetector doctor; install tools with slopdetector tools --jvm-security.",
     );
     diagnostic.category = "JVM Security".into();
     diagnostic
@@ -512,7 +516,7 @@ fn run_dependency_check(context: &Context<'_>, config: &Value) -> io::Result<Vec
         "--out",
         &temp.path().to_string_lossy(),
         "--project",
-        "aislop-jvm",
+        "slopdetector-jvm",
         "--disableVersionCheck",
         "--disableNodeAudit",
         "--disableYarnAudit",

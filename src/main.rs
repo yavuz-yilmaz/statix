@@ -5,10 +5,10 @@ use anyhow::{Result, bail};
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use serde_json::json;
 
-use aisloprust::commands;
-use aisloprust::discovery::Mode;
-use aisloprust::report::{self, VERSION};
-use aisloprust::scan::{self, Options};
+use slopdetector::commands;
+use slopdetector::discovery::Mode;
+use slopdetector::report::{self, VERSION};
+use slopdetector::scan::{self, Options};
 
 #[derive(Parser)]
 #[command(
@@ -851,7 +851,7 @@ fn execute(command: Option<Command>, scan: ScanArgs, out: &mut impl Write) -> Re
 fn interactive(scan: ScanArgs, out: &mut impl Write) -> Result<i32> {
     let directory = &scan.directory;
     loop {
-        writeln!(out, "aisloprust {VERSION}")?;
+        writeln!(out, "{} {VERSION}", env!("CARGO_PKG_NAME"))?;
         writeln!(
             out,
             "1 Scan   2 Fix   3 Repair agent   4 Doctor   5 Setup   6 Rules   7 Install hooks   8 Hook status   Q Quit"
@@ -914,7 +914,7 @@ fn run_scan(args: ScanArgs, ci: bool, human: bool, out: &mut impl Write) -> Resu
         Err(error) => return Err(error),
     };
     if args.explain_scope {
-        let result = aisloprust::discovery::explain(
+        let result = slopdetector::discovery::explain(
             &prepared.root,
             &prepared.config,
             &prepared.scope,

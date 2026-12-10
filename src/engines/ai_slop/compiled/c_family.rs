@@ -183,7 +183,7 @@ fn c_sharp(source: &Source<'_>, context: &Context<'_>, out: &mut Vec<Diagnostic>
     let code: Vec<_> = structure.split('\n').collect();
     let worker = raw
         .iter()
-        .any(|line| re!(r"^\s*//\s*aislop-worker\b").is_match(line));
+        .any(|line| re!(r"^\s*//\s*(?:slopdetector|aislop)-worker\b").is_match(line));
     let executable = || {
         let mut directory = source.file.path.rsplit_once('/').map_or("", |(dir, _)| dir);
         loop {
@@ -319,7 +319,7 @@ fn c_sharp(source: &Source<'_>, context: &Context<'_>, out: &mut Vec<Diagnostic>
                     out,
                     "csharp-console-leftover",
                     "`Console.Write*` in a library writes to stdout - almost always a leftover.",
-                    "Remove it or route through the project's logger. (In a console app, or a file marked `// aislop-worker`, this rule doesn't fire.)",
+                    "Remove it or route through the project's logger. Console apps and files marked `// slopdetector-worker` are exempt.",
                 );
             }
         }

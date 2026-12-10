@@ -1,9 +1,9 @@
 import {
-	type AislopAdapterOptions,
-	type AislopRunResult,
-	createAislopCiWorkflow,
-	createAislopPackageScripts,
-	maybeRunAislop,
+	type SlopdetectorAdapterOptions,
+	type SlopdetectorRunResult,
+	createSlopdetectorCiWorkflow,
+	createSlopdetectorPackageScripts,
+	maybeRunSlopdetector,
 } from "./core.js";
 
 export interface ExpoConfigLike {
@@ -11,7 +11,7 @@ export interface ExpoConfigLike {
 	[name: string]: unknown;
 }
 
-export interface AislopExpoOptions extends AislopAdapterOptions {
+export interface SlopdetectorExpoOptions extends SlopdetectorAdapterOptions {
 	/**
 	 * Expo config plugins run while resolving app config. Keep scan execution out
 	 * of that path unless a host integration explicitly opts in.
@@ -19,26 +19,26 @@ export interface AislopExpoOptions extends AislopAdapterOptions {
 	runDuringConfig?: boolean;
 }
 
-export const createExpoAislopScripts = (): Record<string, string> =>
-	createAislopPackageScripts("expo");
+export const createExpoSlopdetectorScripts = (): Record<string, string> =>
+	createSlopdetectorPackageScripts("expo");
 
-export const createExpoAislopWorkflow = (): string => createAislopCiWorkflow();
+export const createExpoSlopdetectorWorkflow = (): string => createSlopdetectorCiWorkflow();
 
-export const runExpoAislop = async (options: AislopExpoOptions = {}): Promise<AislopRunResult> =>
-	maybeRunAislop("expo", {
+export const runExpoSlopdetector = async (options: SlopdetectorExpoOptions = {}): Promise<SlopdetectorRunResult> =>
+	maybeRunSlopdetector("expo", {
 		...options,
 		enabled: options.enabled ?? options.runDuringConfig ?? false,
 	});
 
-const withAislopExpo = <TConfig extends ExpoConfigLike>(
+const withSlopdetectorExpo = <TConfig extends ExpoConfigLike>(
 	config: TConfig,
-	_options: AislopExpoOptions = {},
+	_options: SlopdetectorExpoOptions = {},
 ): TConfig => {
 	const extra = {
 		...config.extra,
-		aislop: {
-			command: "aisloprust ci",
-			hook: "aisloprust hook install",
+		slopdetector: {
+			command: "slopdetector ci",
+			hook: "slopdetector hook install",
 			enabled: true,
 		},
 	};
@@ -46,4 +46,4 @@ const withAislopExpo = <TConfig extends ExpoConfigLike>(
 	return { ...config, extra };
 };
 
-export default withAislopExpo;
+export default withSlopdetectorExpo;

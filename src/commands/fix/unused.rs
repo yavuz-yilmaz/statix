@@ -50,7 +50,7 @@ fn is_js(language: Language) -> bool {
 }
 
 pub(super) fn revise(source: &SourceFile, updated: String, findings: &[&Diagnostic]) -> String {
-    if !is_js(source.language) || source.text.contains("aislop-ignore") {
+    if !is_js(source.language) || crate::scan::contains_ignore_marker(&source.text) {
         return updated;
     }
     let findings: Vec<_> = findings

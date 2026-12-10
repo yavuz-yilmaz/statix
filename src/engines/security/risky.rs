@@ -132,7 +132,7 @@ fn check(
 }
 
 static JSX_IGNORE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)(?:biome-ignore|eslint-disable|aislop-ignore).*(?:noDangerouslySetInnerHtml|dangerouslySetInnerHTML|dangerously-set-innerhtml)").unwrap()
+    Regex::new(r"(?i)(?:biome-ignore|eslint-disable|slopdetector-ignore|aislop-ignore).*(?:noDangerouslySetInnerHtml|dangerouslySetInnerHTML|dangerously-set-innerhtml)").unwrap()
 });
 static JSON_LD: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r#"type=["']application/ld\+json["']|__html\s*:\s*JSON\.stringify\s*\("#).unwrap()

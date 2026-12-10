@@ -155,10 +155,12 @@ fn unknown_directives(source: &Source<'_>, out: &mut Vec<Diagnostic>) {
     }
     for comment in &source.comments {
         for (index, line) in comment.raw.split('\n').enumerate() {
-            let Some(scope) = re!(r"\baislop-ignore-([A-Za-z0-9_-]+)\b").captures(line) else {
+            let Some(directive) =
+                re!(r"\b(?:slopdetector|aislop)-ignore-([A-Za-z0-9_-]+)\b").captures(line)
+            else {
                 continue;
             };
-            let scope = &scope[1];
+            let scope = &directive[1];
             if matches!(scope, "line" | "next-line" | "file") {
                 continue;
             }
@@ -169,11 +171,19 @@ fn unknown_directives(source: &Source<'_>, out: &mut Vec<Diagnostic>) {
                 _ => None,
             };
             let help = suggest.map_or_else(
-                || "Use aislop-ignore-next-line, aislop-ignore-line, aislop-ignore-file, or a bare aislop-ignore for the same line.".to_owned(),
-                |s| format!("Did you mean \"aislop-ignore-{s}\"?"),
+                || "Use slopdetector-ignore-next-line, slopdetector-ignore-line, slopdetector-ignore-file, or a bare slopdetector-ignore for the same line.".to_owned(),
+                |s| format!("Did you mean \"slopdetector-ignore-{s}\"?"),
             );
-            out.push(finding(source.file, "unknown-directive", Severity::Warning, comment.line + index,
-                1, format!("\"aislop-ignore-{scope}\" is not a suppression directive, so it suppresses nothing"), help, false));
+            out.push(finding(
+                source.file,
+                "unknown-directive",
+                Severity::Warning,
+                comment.line + index,
+                1,
+                format!("Unrecognized suppression directive: \"{}\"", &directive[0]),
+                help,
+                false,
+            ));
         }
     }
 }

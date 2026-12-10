@@ -68,7 +68,7 @@ fn standard(target: &Path, out: &mut impl Write) -> Result<()> {
     }
     let staging = tempfile::tempdir_in(target)?;
     let package = json!({
-        "name": "aisloprust-tools", "version": VERSION, "private": true,
+        "name": "slopdetector-tools", "version": VERSION, "private": true,
         "dependencies": {
             "@biomejs/biome": "=2.6.9", "oxlint": "=1.95.0", "knip": "=6.48.0",
             "typescript": "=6.0.3", "expo-doctor": "=1.21.8", "aislop": format!("={UPSTREAM}"),

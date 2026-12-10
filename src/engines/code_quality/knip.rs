@@ -89,7 +89,7 @@ pub(super) fn run(context: &Context<'_>) -> Vec<Diagnostic> {
     let Some(tool) = Tool::available("knip") else {
         return vec![notice(
             "the bundled Knip was not found",
-            "Install Knip and add it to AISLOPRUST_TOOL_DIR or PATH.",
+            "Install Knip and add it to SLOPDETECTOR_TOOL_DIR or PATH.",
         )];
     };
     let cwd = workspace
@@ -157,7 +157,7 @@ fn parse_report(root: &Path, cwd: &Path, report: &Value) -> Vec<Diagnostic> {
                 };
                 let help = match name {
                     "dependencies" | "devDependencies" => {
-                        "This package is listed in package.json but not imported anywhere. Remove it with `npm uninstall` or `aislop fix`."
+                        "This package is listed in package.json but not imported anywhere. Remove it with `npm uninstall` or `slopdetector fix`."
                     }
                     "unlisted" => {
                         "This package is imported in code but not declared in package.json. Run `npm install` to add it."

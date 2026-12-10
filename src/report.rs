@@ -111,8 +111,8 @@ impl Report {
             "version": "2.1.0",
             "runs": [{
                 "tool": {"driver": {
-                    "name": "aisloprust", "version": VERSION,
-                    "informationUri": "https://github.com/scanaislop/aislop", "rules": descriptors
+                    "name": env!("CARGO_PKG_NAME"), "version": VERSION,
+                    "informationUri": env!("CARGO_PKG_REPOSITORY"), "rules": descriptors
                 }},
                 "results": results
             }]
@@ -120,7 +120,7 @@ impl Report {
     }
 
     pub fn write_human(&self, out: &mut impl Write, verbose: bool) -> io::Result<()> {
-        writeln!(out, "aisloprust {VERSION}")?;
+        writeln!(out, "{} {VERSION}", env!("CARGO_PKG_NAME"))?;
         if let Some(score) = self.score() {
             writeln!(out, "{score}/100  {}", self.score.label)?;
         } else {

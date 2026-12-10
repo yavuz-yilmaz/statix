@@ -253,11 +253,31 @@ impl Default for Fix {
     }
 }
 
+pub(crate) const PROJECT_DIR: &str = ".slopdetector";
+const UPSTREAM_PROJECT_DIR: &str = ".aislop";
+
+pub(crate) fn project_file(root: &Path, name: &str) -> PathBuf {
+    let path = root.join(PROJECT_DIR).join(name);
+    let upstream_path = root.join(UPSTREAM_PROJECT_DIR).join(name);
+    if !path.exists() && upstream_path.exists() {
+        upstream_path
+    } else {
+        path
+    }
+}
+
 pub fn find_config_dir(start: &Path) -> Option<PathBuf> {
-    start
-        .ancestors()
-        .map(|directory| directory.join(".aislop"))
-        .find(|path| path.is_dir())
+    start.ancestors().find_map(|directory| {
+        let current = directory.join(PROJECT_DIR);
+        if ["config", "rules"]
+            .into_iter()
+            .any(|stem| yaml_file(&current, stem).is_file())
+        {
+            return Some(current);
+        }
+        let upstream = directory.join(UPSTREAM_PROJECT_DIR);
+        upstream.is_dir().then_some(upstream)
+    })
 }
 
 pub fn yaml_file(dir: &Path, stem: &str) -> PathBuf {

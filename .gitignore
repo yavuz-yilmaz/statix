@@ -1,4 +1,6 @@
 /target/
+/.slopdetector/history.jsonl
+/.slopdetector/agent/
 /.aislop/history.jsonl
 /.aislop/agent/
 /benchmarks/work/

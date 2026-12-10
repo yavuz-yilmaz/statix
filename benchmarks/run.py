@@ -160,7 +160,8 @@ def scan_environment(work, original, ruff, threads):
     env.update(
         {
             "PATH": os.pathsep.join([*tool_paths, env.get("PATH", "")]),
-            "AISLOPRUST_TOOL_DIR": str(tools),
+            "SLOPDETECTOR_TOOL_DIR": str(tools),
+            "SLOPDETECTOR_NO_HISTORY": "1",
             "AISLOP_NO_TELEMETRY": "1",
             "AISLOP_NO_UPDATE_NOTIFIER": "1",
             "AISLOP_NO_HISTORY": "1",
@@ -366,8 +367,10 @@ def run_case(project, profile, snapshot, session, executables, env, args, index)
     config_dir = target / ".aislop"
     config_dir.mkdir(exist_ok=True)
     config = config_dir / "config.yml"
-    if config.exists() or (config_dir / "config.yaml").exists():
-        raise RuntimeError(f"{name} snapshot includes aislop configuration")
+    if any((target / directory / filename).exists()
+           for directory in (".aislop", ".slopdetector")
+           for filename in ("config.yml", "config.yaml", "rules.yml", "rules.yaml")):
+        raise RuntimeError(f"{name} snapshot includes scanner configuration")
     shutil.copyfile(HERE / "profiles" / f"{profile}.yml", config)
     original_digest = source_digest(target)
     print(f"Running {name} ({profile})", file=sys.stderr, flush=True)
@@ -457,7 +460,7 @@ def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--original-source", type=Path, default=ROOT.parent / "aislop")
     parser.add_argument("--work-dir", type=Path, default=HERE / ".work")
-    parser.add_argument("--rust-bin", type=Path, default=ROOT / "target/release/aisloprust")
+    parser.add_argument("--rust-bin", type=Path, default=ROOT / "target/release/slopdetector")
     parser.add_argument("--project", action="append", help="Run the named project. Repeat to select more.")
     parser.add_argument("--profile", choices=PROFILES, action="append")
     parser.add_argument("--warmups", type=int, default=2)

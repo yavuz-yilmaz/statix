@@ -1,7 +1,7 @@
-- id: aisloprust
-  name: aisloprust
+- id: slopdetector
+  name: slopdetector
   description: Report code-quality findings in staged source files.
-  entry: aisloprust scan --staged
+  entry: slopdetector scan --staged
   language: rust
   pass_filenames: false
   require_serial: true

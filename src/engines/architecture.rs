@@ -246,7 +246,7 @@ pub fn run(context: &Context<'_>) -> EngineResult {
     let Some(directory) = context.config.config_dir.as_ref() else {
         return skipped("No architecture rules configured");
     };
-    let rules_path = directory.join("rules.yml");
+    let rules_path = crate::config::yaml_file(directory, "rules");
     let data = fs::read_to_string(rules_path).ok();
     let raw = data.and_then(|data| serde_yaml::from_str::<RulesFile>(&data).ok());
     let rules = raw

@@ -1,9 +1,9 @@
 import {
-	type AislopAdapterOptions,
-	type AislopRunResult,
-	createAislopCiWorkflow,
-	createAislopPackageScripts,
-	maybeRunAislop,
+	type SlopdetectorAdapterOptions,
+	type SlopdetectorRunResult,
+	createSlopdetectorCiWorkflow,
+	createSlopdetectorPackageScripts,
+	maybeRunSlopdetector,
 } from "./core.js";
 
 type NuxtHookName = "build:before" | "nitro:build:before";
@@ -15,7 +15,7 @@ export interface NuxtLike {
 	};
 }
 
-export interface AislopNuxtOptions extends AislopAdapterOptions {
+export interface SlopdetectorNuxtOptions extends SlopdetectorAdapterOptions {
 	runOnBuild?: boolean;
 	hook?: NuxtHookName;
 }
@@ -25,40 +25,40 @@ export interface NuxtModuleLike {
 		name: string;
 		configKey: string;
 	};
-	defaults: AislopNuxtOptions;
-	setup: (options: AislopNuxtOptions, nuxt: NuxtLike) => void | Promise<void>;
+	defaults: SlopdetectorNuxtOptions;
+	setup: (options: SlopdetectorNuxtOptions, nuxt: NuxtLike) => void | Promise<void>;
 }
 
-const DEFAULTS: AislopNuxtOptions = {
+const DEFAULTS: SlopdetectorNuxtOptions = {
 	command: "ci",
 	enabled: false,
 	failOnError: true,
 	hook: "build:before",
 };
 
-export const createNuxtAislopScripts = (): Record<string, string> =>
-	createAislopPackageScripts("nuxt");
+export const createNuxtSlopdetectorScripts = (): Record<string, string> =>
+	createSlopdetectorPackageScripts("nuxt");
 
-export const createNuxtAislopWorkflow = (): string => createAislopCiWorkflow();
+export const createNuxtSlopdetectorWorkflow = (): string => createSlopdetectorCiWorkflow();
 
-export const runNuxtAislop = async (options: AislopNuxtOptions = {}): Promise<AislopRunResult> =>
-	maybeRunAislop("nuxt", {
+export const runNuxtSlopdetector = async (options: SlopdetectorNuxtOptions = {}): Promise<SlopdetectorRunResult> =>
+	maybeRunSlopdetector("nuxt", {
 		...options,
 		enabled: options.enabled ?? options.runOnBuild ?? false,
 	});
 
-export const createAislopNuxtModule = (defaults: AislopNuxtOptions = {}): NuxtModuleLike => ({
+export const createSlopdetectorNuxtModule = (defaults: SlopdetectorNuxtOptions = {}): NuxtModuleLike => ({
 	meta: {
-		name: "aisloprust/nuxt",
-		configKey: "aisloprust",
+		name: "slopdetector/nuxt",
+		configKey: "slopdetector",
 	},
 	defaults: { ...DEFAULTS, ...defaults },
 	setup(options, nuxt) {
 		const merged = { ...DEFAULTS, ...defaults, ...options };
 		nuxt.hook?.(merged.hook ?? "build:before", async () => {
-			await runNuxtAislop(merged);
+			await runNuxtSlopdetector(merged);
 		});
 	},
 });
 
-export default createAislopNuxtModule();
+export default createSlopdetectorNuxtModule();

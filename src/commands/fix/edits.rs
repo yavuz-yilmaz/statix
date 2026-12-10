@@ -437,8 +437,8 @@ fn directive(text: &str) -> bool {
     ["#!", "///", "//!"]
         .iter()
         .any(|prefix| text.starts_with(prefix))
+        || crate::scan::contains_ignore_marker(&text)
         || [
-            "aislop-ignore",
             "eslint-",
             "prettier-",
             "biome-ignore",

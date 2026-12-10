@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import process from "node:process";
 
-export type AislopFramework =
+export type SlopdetectorFramework =
 	| "astro"
 	| "expo"
 	| "nuxt"
@@ -11,17 +11,17 @@ export type AislopFramework =
 	| "redwoodsdk"
 	| "t3";
 
-type AislopAdapterCommand = "ci" | "scan";
+type SlopdetectorAdapterCommand = "ci" | "scan";
 
-export interface AislopRunRequest {
-	framework: AislopFramework;
+export interface SlopdetectorRunRequest {
+	framework: SlopdetectorFramework;
 	bin: string;
 	args: string[];
 	cwd: string;
 	env: NodeJS.ProcessEnv;
 }
 
-export interface AislopRunResult {
+export interface SlopdetectorRunResult {
 	command: string;
 	args: string[];
 	exitCode: number | null;
@@ -29,50 +29,50 @@ export interface AislopRunResult {
 	skipped: boolean;
 }
 
-type AislopRunner = (request: AislopRunRequest) => AislopRunResult | Promise<AislopRunResult>;
+type SlopdetectorRunner = (request: SlopdetectorRunRequest) => SlopdetectorRunResult | Promise<SlopdetectorRunResult>;
 
-export interface AislopAdapterOptions {
+export interface SlopdetectorAdapterOptions {
 	/**
 	 * Running during a framework build is opt-in so integrations never surprise
 	 * local dev servers or production builds.
 	 */
 	enabled?: boolean;
-	command?: AislopAdapterCommand;
+	command?: SlopdetectorAdapterCommand;
 	args?: string[];
 	bin?: string;
 	cwd?: string;
 	env?: NodeJS.ProcessEnv;
 	failOnError?: boolean;
-	runner?: AislopRunner;
+	runner?: SlopdetectorRunner;
 }
 
-interface AislopPackageScriptsOptions {
-	command?: AislopAdapterCommand;
+interface SlopdetectorPackageScriptsOptions {
+	command?: SlopdetectorAdapterCommand;
 	includeAgent?: boolean;
 	includeHook?: boolean;
 }
 
-const DEFAULT_ARGS: Record<AislopAdapterCommand, string[]> = {
+const DEFAULT_ARGS: Record<SlopdetectorAdapterCommand, string[]> = {
 	ci: ["ci"],
 	scan: ["scan"],
 };
 
-export const resolveAislopRunRequest = (
-	framework: AislopFramework,
-	options: AislopAdapterOptions = {},
-): AislopRunRequest => {
+export const resolveSlopdetectorRunRequest = (
+	framework: SlopdetectorFramework,
+	options: SlopdetectorAdapterOptions = {},
+): SlopdetectorRunRequest => {
 	const command = options.command ?? "ci";
 	const env = options.env ? { ...process.env, ...options.env } : { ...process.env };
 	return {
 		framework,
-		bin: options.bin ?? "aisloprust",
+		bin: options.bin ?? "slopdetector",
 		args: [...DEFAULT_ARGS[command], ...(options.args ?? [])],
 		cwd: options.cwd ?? process.cwd(),
 		env,
 	};
 };
 
-const runAislop = async (request: AislopRunRequest): Promise<AislopRunResult> =>
+const runSlopdetector = async (request: SlopdetectorRunRequest): Promise<SlopdetectorRunResult> =>
 	new Promise((resolve, reject) => {
 		const child = spawn(request.bin, request.args, {
 			cwd: request.cwd,
@@ -92,11 +92,11 @@ const runAislop = async (request: AislopRunRequest): Promise<AislopRunResult> =>
 		});
 	});
 
-export const maybeRunAislop = async (
-	framework: AislopFramework,
-	options: AislopAdapterOptions = {},
-): Promise<AislopRunResult> => {
-	const request = resolveAislopRunRequest(framework, options);
+export const maybeRunSlopdetector = async (
+	framework: SlopdetectorFramework,
+	options: SlopdetectorAdapterOptions = {},
+): Promise<SlopdetectorRunResult> => {
+	const request = resolveSlopdetectorRunRequest(framework, options);
 
 	if (options.enabled !== true) {
 		return {
@@ -108,10 +108,10 @@ export const maybeRunAislop = async (
 		};
 	}
 
-	const result = await (options.runner ?? runAislop)(request);
+	const result = await (options.runner ?? runSlopdetector)(request);
 	if (options.failOnError !== false && !result.skipped && result.exitCode !== 0) {
 		throw new Error(
-			`aisloprust ${request.args.join(" ")} failed for ${framework} with exit code ${String(
+			`slopdetector ${request.args.join(" ")} failed for ${framework} with exit code ${String(
 				result.exitCode,
 			)}`,
 		);
@@ -120,32 +120,32 @@ export const maybeRunAislop = async (
 	return result;
 };
 
-export const createAislopPackageScripts = (
-	_framework: AislopFramework,
-	options: AislopPackageScriptsOptions = {},
+export const createSlopdetectorPackageScripts = (
+	_framework: SlopdetectorFramework,
+	options: SlopdetectorPackageScriptsOptions = {},
 ): Record<string, string> => {
 	const command = options.command ?? "ci";
 	const scripts: Record<string, string> = {
-		"aisloprust:scan": "aisloprust scan",
-		"aisloprust:ci": `aisloprust ${command}`,
+		"slopdetector:scan": "slopdetector scan",
+		"slopdetector:ci": `slopdetector ${command}`,
 	};
 
 	if (options.includeAgent ?? true) {
-		scripts["aisloprust:agent"] = "aisloprust agent";
+		scripts["slopdetector:agent"] = "slopdetector agent";
 	}
 
 	if (options.includeHook ?? true) {
-		scripts["aisloprust:hook"] = "aisloprust hook install";
+		scripts["slopdetector:hook"] = "slopdetector hook install";
 	}
 
 	return scripts;
 };
 
-export const createAislopCiWorkflow = (
-	packageManagerCommand = "aisloprust ci",
+export const createSlopdetectorCiWorkflow = (
+	packageManagerCommand = "slopdetector ci",
 ): string =>
 	[
-		"name: aislop",
+		"name: slopdetector",
 		"",
 		"on:",
 		"  pull_request:",

@@ -126,7 +126,7 @@ struct Block<'a> {
 
 fn prefix(line: &str, language: Language) -> Option<&str> {
     let line = line.trim_start();
-    if line.contains("aislop-ignore") {
+    if crate::scan::contains_ignore_marker(line) {
         return None;
     }
     match language {

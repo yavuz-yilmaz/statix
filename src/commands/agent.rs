@@ -11,6 +11,8 @@ use chrono::Utc;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
+use crate::config;
+use crate::discovery::normalized_path;
 use crate::report::Report;
 use crate::scan::{self, Options};
 
@@ -18,8 +20,11 @@ use super::hooks::atomic;
 use super::{FixOptions, fix};
 
 pub const PROVIDERS: &[&str] = &["codex", "claude", "opencode", "pi"];
-const STATE: &str = ".aislop/agent";
 static SEQUENCE: AtomicU64 = AtomicU64::new(0);
+
+pub(super) fn state_dir(root: &Path) -> PathBuf {
+    config::project_file(root, "agent")
+}
 
 #[derive(Clone, Debug)]
 pub struct RepairOptions {
@@ -120,7 +125,7 @@ fn installed(provider: &str) -> bool {
 }
 
 fn provider_for(root: &Path, selection: Option<&str>) -> Result<String> {
-    let stored = fs::read_to_string(root.join(STATE).join("provider.json"))
+    let stored = fs::read_to_string(state_dir(root).join("provider.json"))
         .ok()
         .and_then(|text| serde_json::from_str::<Value>(&text).ok())
         .and_then(|value| value["provider"].as_str().map(str::to_owned));
@@ -142,13 +147,15 @@ pub(super) fn allow_state(root: &Path) -> Result<()> {
     let path = git_ok(root, &["rev-parse", "--git-path", "info/exclude"])?;
     let path = root.join(String::from_utf8_lossy(&path).trim());
     let current = fs::read_to_string(&path).unwrap_or_default();
-    if !current.lines().any(|line| line.trim() == "/.aislop/agent/") {
+    let state = state_dir(root);
+    let exclude = format!("/{}/", normalized_path(state.strip_prefix(root)?));
+    if !current.lines().any(|line| line.trim() == exclude) {
         fs::create_dir_all(path.parent().context("missing git exclude parent")?)?;
         let mut file = OpenOptions::new().create(true).append(true).open(path)?;
         if !current.is_empty() && !current.ends_with('\n') {
             writeln!(file)?;
         }
-        writeln!(file, "/.aislop/agent/")?;
+        writeln!(file, "{exclude}")?;
     }
     Ok(())
 }
@@ -199,7 +206,7 @@ pub fn use_provider(
     out: &mut impl Write,
 ) -> Result<i32> {
     let root = root(directory)?;
-    let path = root.join(STATE).join("provider.json");
+    let path = state_dir(&root).join("provider.json");
     if let Some(provider) = provider {
         ensure!(
             provider == "auto" || PROVIDERS.contains(&provider),
@@ -308,14 +315,14 @@ pub fn repair(directory: &Path, options: RepairOptions, out: &mut impl Write) ->
     }
     allow_state(&root)?;
     let id = super::background::child_id().unwrap_or_else(|| local_id("repair"));
-    let store = root.join(STATE).join("sessions");
+    let store = state_dir(&root).join("sessions");
     fs::create_dir_all(&store)?;
     let transcript = store.join(format!("{id}.jsonl"));
     let path = store.join(format!("{id}.json"));
     let worktree = if options.in_place {
         root.clone()
     } else {
-        root.join(STATE).join("worktrees").join(&id)
+        state_dir(&root).join("worktrees").join(&id)
     };
     let mut session = Session {
         id,
@@ -381,7 +388,7 @@ fn execute_session(
             let name = options
                 .branch
                 .clone()
-                .unwrap_or_else(|| format!("aisloprust/{}", session.id));
+                .unwrap_or_else(|| format!("slopdetector/{}", session.id));
             git_ok(
                 &session.root,
                 &["worktree", "add", "-b", &name, path, "HEAD"],
@@ -447,7 +454,7 @@ fn execute_session(
         return Ok(verified);
     }
     let patch = create_patch(&worktree)?;
-    let store = session.root.join(STATE).join("sessions");
+    let store = state_dir(&session.root).join("sessions");
     let patch_path = store.join(format!("{}.patch", session.id));
     if !patch.is_empty() {
         atomic(&patch_path, &patch)?;
@@ -467,7 +474,7 @@ fn execute_session(
         let msg = options
             .commit_message
             .as_deref()
-            .unwrap_or("Improve code quality with aisloprust");
+            .unwrap_or("Improve code quality with slopdetector");
         git_ok(&worktree, &["add", "-A"])?;
         git_ok(&worktree, &["commit", "-m", msg])?;
         session.commit = Some(
@@ -485,7 +492,7 @@ fn execute_session(
                 "--title",
                 title,
                 "--body",
-                "Code quality fixes verified by aisloprust.",
+                "Code quality fixes verified by slopdetector.",
             ]);
             if !options.ready {
                 command.arg("--draft");
@@ -740,7 +747,7 @@ fn metadata_files(dir: &Path) -> Result<Vec<PathBuf>> {
 }
 
 pub fn sessions(directory: &Path, limit: usize, out: &mut impl Write) -> Result<i32> {
-    let path = root(directory)?.join(STATE).join("sessions");
+    let path = state_dir(&root(directory)?).join("sessions");
     for file in metadata_files(&path)?.into_iter().take(limit) {
         let session: Session = serde_json::from_reader(File::open(file)?)?;
         writeln!(
@@ -753,7 +760,7 @@ pub fn sessions(directory: &Path, limit: usize, out: &mut impl Write) -> Result<
 }
 
 fn session_file(root: &Path, id: Option<&str>) -> Result<PathBuf> {
-    let dir = root.join(STATE).join("sessions");
+    let dir = state_dir(root).join("sessions");
     if let Some(id) = id {
         ensure!(valid_id(id), "Invalid session id");
         Ok(dir.join(format!("{id}.json")))

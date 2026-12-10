@@ -18,13 +18,13 @@ fn write(root: &Path, path: &str, data: impl AsRef<[u8]>) {
 
 fn fixture() -> tempfile::TempDir {
     let root = tempfile::tempdir().unwrap();
-    write(root.path(), ".aislop/config.yml", CORE);
+    write(root.path(), ".slopdetector/config.yml", CORE);
     write(root.path(), "sample.ts", ISSUE);
     root
 }
 
 fn cli(root: &Path) -> Command {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_aisloprust"));
+    let mut command = Command::new(env!("CARGO_BIN_EXE_slopdetector"));
     command
         .current_dir(root)
         .env("CI", "true")
@@ -63,8 +63,8 @@ fn baseline_accepts_relocated_finding_and_prunes_after_a_fix() {
     let root = fixture();
     write(
         root.path(),
-        ".aislop/config.yml",
-        format!("{CORE}\nci:\n  baseline: .aislop/ci-baseline.json\n"),
+        ".slopdetector/config.yml",
+        format!("{CORE}\nci:\n  baseline: .slopdetector/ci-baseline.json\n"),
     );
     let exit = run(root.path(), &["baseline", "write"]);
     assert!(
@@ -81,9 +81,10 @@ fn baseline_accepts_relocated_finding_and_prunes_after_a_fix() {
     assert_eq!(report["diagnostics"][0]["line"], 3);
     write(root.path(), "sample.ts", CLEAN);
     assert!(run(root.path(), &["baseline", "prune"]).status.success());
-    let baseline: Value =
-        serde_json::from_slice(&fs::read(root.path().join(".aislop/ci-baseline.json")).unwrap())
-            .unwrap();
+    let baseline: Value = serde_json::from_slice(
+        &fs::read(root.path().join(".slopdetector/ci-baseline.json")).unwrap(),
+    )
+    .unwrap();
     assert_eq!(baseline["entries"], json!([]));
 }
 
@@ -93,8 +94,8 @@ fn mcp_lists_tools_scans_and_confines_project_paths() {
     let input = [
         json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26"}}),
         json!({"jsonrpc":"2.0","id":2,"method":"tools/list"}),
-        json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"aislop_scan","arguments":{}}}),
-        json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"aislop_scan","arguments":{"path":".."}}}),
+        json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"slopdetector_scan","arguments":{}}}),
+        json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"slopdetector_scan","arguments":{"path":".."}}}),
     ].into_iter().map(|message| format!("{message}\n")).collect::<String>();
     let output = run_input(root.path(), &["mcp"], &input);
     assert!(output.status.success());
@@ -104,7 +105,22 @@ fn mcp_lists_tools_scans_and_confines_project_paths() {
         .map(|line| serde_json::from_str::<Value>(line).unwrap())
         .collect::<Vec<_>>();
     assert_eq!(result[0]["result"]["protocolVersion"], "2025-03-26");
-    assert_eq!(result[1]["result"]["tools"].as_array().unwrap().len(), 4);
+    assert_eq!(result[0]["result"]["serverInfo"]["name"], "slopdetector");
+    let names = result[1]["result"]["tools"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|tool| tool["name"].as_str().unwrap())
+        .collect::<Vec<_>>();
+    assert_eq!(
+        names,
+        [
+            "slopdetector_scan",
+            "slopdetector_fix",
+            "slopdetector_why",
+            "slopdetector_baseline",
+        ]
+    );
     assert_eq!(
         result[2]["result"]["structuredContent"]["findings"][0]["rule"],
         "ai-slop/unsafe-type-assertion"
@@ -113,21 +129,66 @@ fn mcp_lists_tools_scans_and_confines_project_paths() {
 }
 
 #[test]
+fn init_names_new_files_without_shadowing_existing_configuration() {
+    let root = tempfile::tempdir().unwrap();
+    let output = run(root.path(), &["init", ".", "--ci"]);
+    assert!(output.status.success());
+    assert!(root.path().join(".slopdetector/config.yml").is_file());
+    assert!(root.path().join(".slopdetector/rules.yml").is_file());
+    let workflow =
+        fs::read_to_string(root.path().join(".github/workflows/slopdetector.yml")).unwrap();
+    assert!(workflow.contains("- run: slopdetector ci"));
+
+    let legacy = tempfile::tempdir().unwrap();
+    write(legacy.path(), ".aislop/config.yml", CORE);
+    write(legacy.path(), ".slopdetector/history.jsonl", "");
+    let output = run(legacy.path(), &["init"]);
+    assert!(output.status.success());
+    assert_eq!(
+        fs::read_to_string(legacy.path().join(".aislop/config.yml")).unwrap(),
+        CORE
+    );
+    assert!(legacy.path().join(".aislop/rules.yml").is_file());
+    assert!(!legacy.path().join(".slopdetector/config.yml").exists());
+}
+
+#[test]
 fn claude_hook_install_is_idempotent_and_preserves_a_user_hook() {
     let root = fixture();
     let original = json!({"hooks":{"PostToolUse":[{"matcher":"Write","hooks":[{"type":"command","command":"echo mine"}]}]}});
-    write(root.path(), ".claude/settings.json", original.to_string());
+    let location = root.path().join(".claude/settings.json");
+    let mut previous = original.clone();
+    previous["hooks"]["PostToolUse"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({
+            "matcher":"Edit|Write|MultiEdit",
+            "hooks":[{"type":"command","command":"aisloprust hook claude","__aisloprust":true}]
+        }));
+    write(root.path(), ".claude/settings.json", previous.to_string());
+    write(
+        root.path(),
+        ".claude/CLAUDE.md",
+        "# User rules\n\n<!-- aisloprust:begin -->\nRun `aisloprust scan`.\n<!-- aisloprust:end -->\n",
+    );
     let install = &["hook", "install", "--claude", "--quality-gate"];
     for _ in 0..2 {
         assert!(run(root.path(), install).status.success());
     }
-    let location = root.path().join(".claude/settings.json");
     let settings: Value = serde_json::from_slice(&fs::read(&location).unwrap()).unwrap();
     assert_eq!(
         settings["hooks"]["PostToolUse"].as_array().unwrap().len(),
         2
     );
     assert_eq!(settings["hooks"]["Stop"].as_array().unwrap().len(), 1);
+    assert_eq!(
+        settings["hooks"]["PostToolUse"][1]["hooks"][0]["command"],
+        "slopdetector hook claude"
+    );
+    let rules = fs::read_to_string(root.path().join(".claude/CLAUDE.md")).unwrap();
+    assert!(rules.starts_with("# User rules\n"));
+    assert!(rules.contains("`slopdetector scan --changes`"));
+    assert!(!rules.contains("aisloprust"));
     let response = run_input(
         root.path(),
         &["hook", "claude"],

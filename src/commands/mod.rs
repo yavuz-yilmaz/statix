@@ -25,7 +25,7 @@ pub use fix::{FixOptions, fix};
 pub use install_tools::{Installation, install as install_tools};
 pub use mcp::mcp;
 
-const HISTORY: &str = ".aislop/history.jsonl";
+const HISTORY: &str = "history.jsonl";
 
 pub fn doctor(
     directory: &Path,
@@ -128,7 +128,9 @@ fn executable(directory: &Path, name: &str) -> bool {
 pub fn init(directory: &Path, strict: bool, ci: bool, out: &mut impl Write) -> Result<i32> {
     let root = directory.canonicalize()?;
     ensure!(root.is_dir(), "Not a directory: {}", root.display());
-    let dir = root.join(".aislop");
+    let dir = config::find_config_dir(&root)
+        .filter(|directory| directory.parent() == Some(root.as_path()))
+        .unwrap_or_else(|| root.join(config::PROJECT_DIR));
     fs::create_dir_all(&dir)?;
     let yaml = config::yaml_file(&dir, "config");
     let min_score = if strict { 85 } else { 70 };
@@ -143,7 +145,7 @@ pub fn init(directory: &Path, strict: bool, ci: bool, out: &mut impl Write) -> R
         out,
     )?;
     if ci {
-        let workflow = root.join(".github/workflows/aislop.yml");
+        let workflow = root.join(".github/workflows/slopdetector.yml");
         fs::create_dir_all(workflow.parent().context("missing workflow directory")?)?;
         write_new(&workflow, include_str!("../../data/workflow.yml"), out)?;
     }
@@ -173,12 +175,9 @@ pub fn baseline(directory: &Path, prune: bool, out: &mut impl Write) -> Result<i
         },
     )?;
     let config = config::load(&prepared.root)?;
-    let path = prepared.root.join(
-        config
-            .ci
-            .baseline
-            .as_deref()
-            .unwrap_or_else(|| Path::new(baseline::DEFAULT_PATH)),
+    let path = config.ci.baseline.as_deref().map_or_else(
+        || config::project_file(&prepared.root, "ci-baseline.json"),
+        |path| prepared.root.join(path),
     );
     let mut report = prepared.run();
     let result = if prune {
@@ -272,12 +271,13 @@ pub fn record_history(prepared: &Prepared, report: &Report) {
     if prepared.mode != discovery::Mode::Full
         || !io::stdout().is_terminal()
         || std::env::var_os("CI").is_some()
+        || std::env::var_os("SLOPDETECTOR_NO_HISTORY").is_some()
         || std::env::var_os("AISLOP_NO_HISTORY").is_some()
     {
         return;
     }
     let Some(score) = report.score() else { return };
-    let path = prepared.root.join(HISTORY);
+    let path = config::project_file(&prepared.root, HISTORY);
     if fs::create_dir_all(path.parent().expect("history directory")).is_err() {
         return;
     }
@@ -293,7 +293,7 @@ pub fn record_history(prepared: &Prepared, report: &Report) {
 }
 
 pub fn trend(directory: &Path, limit: usize, out: &mut impl Write) -> Result<i32> {
-    let source = match fs::read_to_string(directory.join(HISTORY)) {
+    let source = match fs::read_to_string(config::project_file(directory, HISTORY)) {
         Ok(source) => source,
         Err(error) if error.kind() == io::ErrorKind::NotFound => {
             writeln!(out, "No local score history. Run a full interactive scan.")?;
@@ -343,7 +343,7 @@ pub fn badge(
     };
     let url = format!("https://scanaislop.com/{name}");
     let badge = format!("https://badges.scanaislop.com/score/{name}.svg");
-    let markdown = format!("[![aislop]({badge})]({url})");
+    let markdown = format!("[![slopdetector]({badge})]({url})");
     if machine {
         report::write_json(
             &json!({"repo":name,"url":url,"badgeUrl":badge,"markdown":markdown}),
@@ -402,7 +402,7 @@ pub fn update(directory: &Path, out: &mut impl Write) -> Result<i32> {
             .get("package")
             .and_then(|package| package.get("name"))
             .and_then(toml::Value::as_str)
-            == Some("aisloprust"),
+            == Some(env!("CARGO_PKG_NAME")),
         "Choose the Rust port's source checkout"
     );
     let remote = Command::new("git")

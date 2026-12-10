@@ -30,7 +30,7 @@ ve sonra özetlenerek taramanın bunları değiştirmediği doğrulanır.
 python3 benchmarks/run.py --project click --profile core
 python3 benchmarks/run.py --original-only
 python3 benchmarks/run.py --require-parity
-python3 benchmarks/verify_fixture.py --native target/release/aisloprust
+python3 benchmarks/verify_fixture.py --native target/release/slopdetector
 ```
 
 ## Örnek projeler

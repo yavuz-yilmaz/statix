@@ -27,7 +27,7 @@ pub(super) struct Journal {
 
 impl Journal {
     pub(super) fn acquire(root: &Path) -> Result<Self> {
-        let lock = root.join(".aislop-fix.lock");
+        let lock = root.join(".slopdetector-fix.lock");
         let lock_file = OpenOptions::new()
             .create_new(true)
             .write(true)

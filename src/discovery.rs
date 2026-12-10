@@ -333,7 +333,7 @@ fn role(path: &str, include: &GlobSet, ignore: &GlobSet, excludes: &GlobSet) -> 
         return Role::Excluded("include-filter");
     }
     if ignore.is_match(path) {
-        return Role::Excluded("aislopignore");
+        return Role::Excluded("slopdetectorignore");
     }
     if excludes.is_match(path) {
         return Role::Excluded("user-exclude");
@@ -415,18 +415,21 @@ pub fn matcher(patterns: &[String], anywhere_dotfile: bool) -> GlobSet {
 }
 
 pub fn ignore_matchers(root: &Path, excludes: &[String]) -> (GlobSet, GlobSet) {
-    let ignore_file = root.join(".aislopignore");
-    let ignored = fs::symlink_metadata(&ignore_file)
-        .ok()
-        .filter(|m| m.is_file())
-        .and_then(|_| fs::read_to_string(ignore_file).ok())
-        .unwrap_or_default();
-    let ignored = ignored
-        .lines()
-        .map(str::trim)
-        .filter(|line| !line.is_empty() && !line.starts_with('#'))
-        .map(str::to_owned)
-        .collect::<Vec<_>>();
+    let mut ignored = Vec::new();
+    for name in [".slopdetectorignore", ".aislopignore"] {
+        let path = root.join(name);
+        if fs::symlink_metadata(&path).is_ok_and(|metadata| metadata.is_file())
+            && let Ok(source) = fs::read_to_string(path)
+        {
+            ignored.extend(
+                source
+                    .lines()
+                    .map(str::trim)
+                    .filter(|line| !line.is_empty() && !line.starts_with('#'))
+                    .map(str::to_owned),
+            );
+        }
+    }
     (matcher(&ignored, true), matcher(excludes, true))
 }
 
@@ -678,7 +681,7 @@ pub const EXCLUSION_REASONS: &[(&str, &str)] = &[
     ("builtin-directory", "Built-in directory policy"),
     ("generated", "Generated files"),
     ("gitignore", ".gitignore"),
-    ("aislopignore", ".aislopignore"),
+    ("slopdetectorignore", ".slopdetectorignore / .aislopignore"),
     ("user-exclude", "User exclude"),
     ("include-filter", "Include filtering"),
 ];

@@ -10,7 +10,7 @@ use sha2::{Digest, Sha256};
 use crate::discovery::normalized_path;
 use crate::model::{Diagnostic, EngineName, EngineResult, Severity};
 
-pub const DEFAULT_PATH: &str = ".aislop/ci-baseline.json";
+pub const DEFAULT_PATH: &str = ".slopdetector/ci-baseline.json";
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct Entry {

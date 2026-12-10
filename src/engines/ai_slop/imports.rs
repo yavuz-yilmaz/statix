@@ -60,7 +60,7 @@ fn duplicate_imports(source: &Source<'_>, out: &mut Vec<Diagnostic>) {
         if first != i + 1 {
             out.push(finding(source.file, "duplicate-import", Severity::Warning, i + 1, 1,
                 format!("\"{spec}\" is also imported on line {first}. Merge into a single import statement."),
-                "Two imports from the same module split readers' attention and grow the import block. Run aislop fix to merge them automatically.", true));
+                "Two imports from the same module split readers' attention and grow the import block. Run slopdetector fix to merge them automatically.", true));
         }
     }
 }
@@ -476,7 +476,7 @@ fn report_unresolved(
     };
     out.push(finding(source.file, "hallucinated-import", Severity::Error, line, 1,
         format!("Imports \"{name}\" but it's not declared in {manifest}"),
-        "Most often this is an LLM hallucinating a plausible-sounding package name. Either add the package to your manifest, or correct the import. If your runtime provides it, list it under imports.provided in .aislop/config.yml.", false));
+        "Most often this is an LLM hallucinating a plausible-sounding package name. Either add the package to your manifest, or correct the import. If your runtime provides it, list it under imports.provided in the project configuration.", false));
 }
 
 fn detect_js_imports(
@@ -902,7 +902,7 @@ fn unused_css(context: &Context<'_>, out: &mut Vec<Diagnostic>) {
                 }
                 out.push(finding(&file, "unused-css", Severity::Warning, i + 1, 0,
                     format!("CSS class '.{class_name}' is defined but never referenced in the codebase"),
-                    "Remove the dead CSS rule, or confirm the class is used dynamically (and add an aislop-ignore comment if so)", false));
+                    "Remove the dead CSS rule, or confirm the class is used dynamically and add a slopdetector-ignore comment.", false));
             }
         }
     }

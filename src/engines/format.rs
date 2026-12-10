@@ -40,9 +40,11 @@ fn issue(
     tool: &str,
 ) -> Diagnostic {
     let help = match tool {
-        "" => "Run `aislop fix` to auto-format".into(),
-        "google-java-format" | "scalafmt" => format!("Run `aislop fix` to format it with {tool}"),
-        _ => format!("Run `aislop fix` to auto-format with {tool}"),
+        "" => "Run `slopdetector fix` to auto-format".into(),
+        "google-java-format" | "scalafmt" => {
+            format!("Run `slopdetector fix` to format it with {tool}")
+        }
+        _ => format!("Run `slopdetector fix` to auto-format with {tool}"),
     };
     let mut diagnostic = Diagnostic::new(
         ENGINE,
@@ -200,7 +202,7 @@ fn line_reports(
             } else {
                 (
                     "google-java-format",
-                    "Check the tool and project configuration. Bundled tools: aislop-tools --java (requires JDK 21+)",
+                    "Check the tool and project configuration. Bundled tools: slopdetector tools --java (requires JDK 21+)",
                 )
             };
             let mut diagnostic = Diagnostic::new(

@@ -59,19 +59,19 @@ fn dispatch(root: &Path, method: &str, params: &Value) -> Result<Value> {
         "initialize" => Ok(json!({
             "protocolVersion": params["protocolVersion"].as_str().filter(|v| matches!(*v, "2024-11-05" | "2025-03-26" | "2025-06-18")).unwrap_or("2025-06-18"),
             "capabilities": {"tools": {}},
-            "serverInfo": {"name": "aisloprust", "version": VERSION}
+            "serverInfo": {"name": "slopdetector", "version": VERSION}
         })),
         "ping" => Ok(json!({})),
         "tools/list" => {
             let path = json!({"type":"string","description":"Project directory relative to the server's working directory"});
             Ok(json!({"tools": [
-                {"name":"aislop_scan","description":"Scan code quality and show the top findings",
+                {"name":"slopdetector_scan","description":"Scan code quality and show the top findings",
                  "inputSchema":{"type":"object","properties":{"path":path}}},
-                {"name":"aislop_fix","description":"Apply supported mechanical fixes in the requested project directory",
+                {"name":"slopdetector_fix","description":"Apply supported mechanical fixes in the requested project directory",
                  "inputSchema":{"type":"object","properties":{"path":path,"force":{"type":"boolean"}}}},
-                {"name":"aislop_why","description":"Explain a diagnostic rule",
+                {"name":"slopdetector_why","description":"Explain a diagnostic rule",
                  "inputSchema":{"type":"object","properties":{"rule_id":{"type":"string"}},"required":["rule_id"]}},
-                {"name":"aislop_baseline","description":"Read the stored hook baseline score for a project",
+                {"name":"slopdetector_baseline","description":"Read the stored hook baseline score for a project",
                  "inputSchema":{"type":"object","properties":{"path":path}}}
             ]}))
         }
@@ -93,7 +93,10 @@ fn dispatch(root: &Path, method: &str, params: &Value) -> Result<Value> {
 }
 
 fn tool(root: &Path, name: &str, args: &Value) -> Result<Value> {
-    if name == "aislop_why" {
+    let action = name
+        .strip_prefix("slopdetector_")
+        .or_else(|| name.strip_prefix("aislop_"));
+    if action == Some("why") {
         let rule = args["rule_id"].as_str().context("rule_id is required")?;
         return Ok(json!({
             "id": rule, "engine": rule.split_once('/').map_or("unknown", |(engine, _)| engine),
@@ -102,8 +105,8 @@ fn tool(root: &Path, name: &str, args: &Value) -> Result<Value> {
         }));
     }
     let project = confined_path(root, args["path"].as_str())?;
-    if name == "aislop_baseline" {
-        let path = project.join(".aislop/baseline.json");
+    if action == Some("baseline") {
+        let path = crate::config::project_file(&project, super::hooks::BASELINE);
         return Ok(match std::fs::read_to_string(path) {
             Ok(text) => serde_json::from_str(&text)?,
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => json!({"exists":false}),
@@ -113,7 +116,7 @@ fn tool(root: &Path, name: &str, args: &Value) -> Result<Value> {
     let prepared = scan::prepare(&project, Options::default())?;
     let before = prepared.run();
     let mut fix_meta = None;
-    let result = if name == "aislop_fix" {
+    let result = if action == Some("fix") {
         let mut log = Vec::new();
         let code = fix(
             &project,
@@ -137,7 +140,7 @@ fn tool(root: &Path, name: &str, args: &Value) -> Result<Value> {
         }));
         after
     } else {
-        ensure!(name == "aislop_scan", "unknown MCP tool {name}");
+        ensure!(action == Some("scan"), "unknown MCP tool {name}");
         before
     };
     let envelope = result.json();

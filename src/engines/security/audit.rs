@@ -196,7 +196,7 @@ fn js_audit(root: &Path, name: &str, timeout: Duration) -> Vec<Diagnostic> {
             field(
                 error,
                 "detail",
-                "Generate a lockfile, then re-run `aislop scan` for dependency vulnerability checks.",
+                "Generate a lockfile, then re-run `slopdetector scan` for dependency vulnerability checks.",
             ),
         )];
     }
@@ -595,7 +595,7 @@ fn python(root: &Path, timeout: Duration) -> Vec<Diagnostic> {
     }).filter_map(|package| package["name"].as_str())
         .map(|name| finding("requirements.txt", VULNERABLE, Severity::Error, 0,
             format!("Vulnerable Python dependency: {name}"),
-            format!("Run `aislop fix -f` to apply this fix — Upgrade {name} to fix known vulnerabilities")))
+            format!("Run `slopdetector fix -f` to apply this fix — Upgrade {name} to fix known vulnerabilities")))
         .collect()
 }
 
@@ -619,7 +619,7 @@ fn golang(root: &Path, timeout: Duration) -> Vec<Diagnostic> {
                 0,
                 format!("Go vulnerability: {id}"),
                 format!(
-                    "Run `aislop fix -f` to apply this fix — {}",
+                    "Run `slopdetector fix -f` to apply this fix — {}",
                     field(entry, "details", "")
                 ),
             ))
@@ -652,7 +652,7 @@ fn cargo(root: &Path, timeout: Duration) -> Vec<Diagnostic> {
                 0,
                 format!("Rust vulnerability: {id}"),
                 format!(
-                    "Run `aislop fix -f` to apply this fix — {}",
+                    "Run `slopdetector fix -f` to apply this fix — {}",
                     field(advisory, "title", "")
                 ),
             ))

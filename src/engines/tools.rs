@@ -21,8 +21,12 @@ pub(crate) struct Tool {
 impl Tool {
     pub(crate) fn available(name: &str) -> Option<Self> {
         if name == "scalafmt"
-            && let Some(classpath) =
-                std::env::var_os("AISLOP_SCALAFMT_CLASSPATH").filter(|value| !value.is_empty())
+            && let Some(classpath) = [
+                "SLOPDETECTOR_SCALAFMT_CLASSPATH",
+                "AISLOP_SCALAFMT_CLASSPATH",
+            ]
+            .into_iter()
+            .find_map(|name| std::env::var_os(name).filter(|value| !value.is_empty()))
         {
             return Some(Self {
                 executable: find_executable("java")?,
@@ -132,25 +136,43 @@ fn parse_json_report(text: &str) -> Option<Value> {
     })
 }
 
-pub(crate) fn managed_tools() -> Option<PathBuf> {
+fn tools_base() -> Option<PathBuf> {
     let base = std::env::var_os("XDG_DATA_HOME")
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("LOCALAPPDATA").map(PathBuf::from))
         .or_else(|| {
             std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".local/share"))
         })?;
-    base.is_absolute()
-        .then(|| base.join("aisloprust/tools").join(crate::report::VERSION))
+    base.is_absolute().then_some(base)
+}
+
+pub(crate) fn managed_tools() -> Option<PathBuf> {
+    Some(
+        tools_base()?
+            .join("slopdetector/tools")
+            .join(crate::report::VERSION),
+    )
+}
+
+fn managed_tool_dirs() -> impl Iterator<Item = PathBuf> {
+    managed_tools()
+        .into_iter()
+        .chain(tools_base().map(|base| base.join("aisloprust/tools").join(crate::report::VERSION)))
+}
+
+fn custom_tool_dirs() -> impl Iterator<Item = PathBuf> {
+    ["SLOPDETECTOR_TOOL_DIR", "AISLOPRUST_TOOL_DIR"]
+        .into_iter()
+        .filter_map(std::env::var_os)
+        .map(PathBuf::from)
+        .filter(|directory| directory.is_absolute())
 }
 
 pub(crate) fn find_executable(name: &str) -> Option<PathBuf> {
-    let custom = std::env::var_os("AISLOPRUST_TOOL_DIR").into_iter();
     let path = std::env::var_os("PATH").unwrap_or_default();
-    custom
-        .map(PathBuf::from)
+    custom_tool_dirs()
         .chain(
-            managed_tools()
-                .into_iter()
+            managed_tool_dirs()
                 .flat_map(|directory| [directory.join("bin"), directory.join("node_modules/.bin")]),
         )
         .chain(std::env::split_paths(&path))
@@ -175,8 +197,8 @@ pub(crate) fn find_executable(name: &str) -> Option<PathBuf> {
 }
 
 pub(super) fn dotnet_analyzers() -> Vec<PathBuf> {
-    let mut assemblies = managed_tools()
-        .and_then(|path| std::fs::read_dir(path.join("analyzers")).ok())
+    let mut assemblies = managed_tool_dirs()
+        .find_map(|path| std::fs::read_dir(path.join("analyzers")).ok())
         .into_iter()
         .flatten()
         .filter_map(Result::ok)
@@ -192,7 +214,6 @@ pub(super) fn dotnet_analyzers() -> Vec<PathBuf> {
 }
 
 fn java_tool(name: &str) -> Option<Tool> {
-    let root = managed_tools()?.join("java");
     let (version, file, class) = match name {
         "google-java-format" => ("2.0.0", "google-java-format-2.0.0-all-deps.jar", ""),
         "checkstyle" => ("14.4.0", "checkstyle-14.4.0-all.jar", ""),
@@ -209,10 +230,10 @@ fn java_tool(name: &str) -> Option<Tool> {
         ),
         _ => return None,
     };
-    let jar = root.join(format!("{name}-{version}")).join(file);
-    if !jar.is_file() {
-        return None;
-    }
+    let directory = format!("java/{name}-{version}");
+    let jar = managed_tool_dirs()
+        .map(|root| root.join(&directory).join(file))
+        .find(|jar| jar.is_file())?;
     let java = find_executable("java")?;
     let prefix = if class.is_empty() {
         vec!["-jar".into(), jar.into_os_string()]
@@ -230,15 +251,13 @@ fn java_tool(name: &str) -> Option<Tool> {
 }
 
 pub(super) fn findsecbugs_plugin() -> Option<PathBuf> {
-    std::env::var_os("AISLOPRUST_TOOL_DIR")
-        .map(PathBuf::from)
+    custom_tool_dirs()
         .map(|dir| dir.join("findsecbugs-plugin.jar"))
-        .filter(|path| path.is_absolute() && path.is_file())
-        .or_else(|| {
-            managed_tools()
-                .map(|path| path.join("java/findsecbugs-1.14.0/findsecbugs-plugin-1.14.0.jar"))
-                .filter(|p| p.is_file())
-        })
+        .chain(
+            managed_tool_dirs()
+                .map(|path| path.join("java/findsecbugs-1.14.0/findsecbugs-plugin-1.14.0.jar")),
+        )
+        .find(|path| path.is_file())
 }
 
 fn is_executable(path: &Path) -> bool {
@@ -668,11 +687,8 @@ fn packaged_python_engine() -> Option<Tool> {
         "aislop-python"
     };
     let own_exe = std::env::current_exe().ok();
-    let explicit = std::env::var_os("AISLOPRUST_TOOL_DIR")
-        .into_iter()
-        .map(PathBuf::from);
-    explicit
-        .chain(managed_tools().map(|directory| directory.join("node_modules/aislop")))
+    custom_tool_dirs()
+        .chain(managed_tool_dirs().map(|directory| directory.join("node_modules/aislop")))
         .chain(
             own_exe
                 .as_deref()

@@ -12,7 +12,7 @@ use serde_json::json;
 use super::agent;
 use super::hooks::atomic;
 
-const TOKEN: &str = "AISLOPRUST_BACKGROUND_ID";
+const TOKEN: &str = "SLOPDETECTOR_BACKGROUND_ID";
 
 #[derive(Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -73,7 +73,7 @@ pub fn start(
 }
 
 fn store(root: &Path, kind: &str) -> PathBuf {
-    root.join(".aislop/agent/background").join(kind)
+    agent::state_dir(root).join("background").join(kind)
 }
 
 pub fn child_id() -> Option<String> {

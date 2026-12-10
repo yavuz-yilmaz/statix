@@ -41,6 +41,7 @@ def main():
         cwd=target,
         env=dict(
             os.environ,
+            SLOPDETECTOR_NO_HISTORY="1",
             AISLOP_NO_TELEMETRY="1",
             AISLOP_NO_UPDATE_NOTIFIER="1",
             AISLOP_NO_HISTORY="1",

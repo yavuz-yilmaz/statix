@@ -1,10 +1,10 @@
 import {
-	type AislopAdapterOptions,
-	type AislopFramework,
-	type AislopRunResult,
-	createAislopCiWorkflow,
-	createAislopPackageScripts,
-	maybeRunAislop,
+	type SlopdetectorAdapterOptions,
+	type SlopdetectorFramework,
+	type SlopdetectorRunResult,
+	createSlopdetectorCiWorkflow,
+	createSlopdetectorPackageScripts,
+	maybeRunSlopdetector,
 } from "./core.js";
 
 type ViteApply = "serve" | "build";
@@ -16,44 +16,44 @@ export interface VitePluginLike {
 	closeBundle?: () => Promise<void>;
 }
 
-export interface AislopViteOptions extends AislopAdapterOptions {
+export interface SlopdetectorViteOptions extends SlopdetectorAdapterOptions {
 	framework?: Extract<
-		AislopFramework,
+		SlopdetectorFramework,
 		"vite" | "tanstack-start" | "redwoodsdk" | "t3" | "sveltekit"
 	>;
 	runOnBuild?: boolean;
 	hook?: "buildStart" | "closeBundle";
 }
 
-export const createViteAislopScripts = (
-	framework: AislopViteOptions["framework"] = "vite",
+export const createViteSlopdetectorScripts = (
+	framework: SlopdetectorViteOptions["framework"] = "vite",
 ): Record<string, string> => {
-	const scripts = createAislopPackageScripts(framework);
-	scripts["aisloprust:build-gate"] = "aisloprust ci --changes";
+	const scripts = createSlopdetectorPackageScripts(framework);
+	scripts["slopdetector:build-gate"] = "slopdetector ci --changes";
 	return scripts;
 };
 
-export const createViteAislopWorkflow = (): string => createAislopCiWorkflow();
+export const createViteSlopdetectorWorkflow = (): string => createSlopdetectorCiWorkflow();
 
-export const runViteAislop = async (options: AislopViteOptions = {}): Promise<AislopRunResult> => {
+export const runViteSlopdetector = async (options: SlopdetectorViteOptions = {}): Promise<SlopdetectorRunResult> => {
 	const framework = options.framework ?? "vite";
-	return maybeRunAislop(framework, {
+	return maybeRunSlopdetector(framework, {
 		...options,
 		enabled: options.enabled ?? options.runOnBuild ?? false,
 	});
 };
 
-const aislopVite = (options: AislopViteOptions = {}): VitePluginLike => {
+const slopdetectorVite = (options: SlopdetectorViteOptions = {}): VitePluginLike => {
 	const hook = options.hook ?? "closeBundle";
 	const run = async () => {
-		await runViteAislop(options);
+		await runViteSlopdetector(options);
 	};
 
 	return {
-		name: "aisloprust:vite",
+		name: "slopdetector:vite",
 		apply: "build",
 		...(hook === "buildStart" ? { buildStart: run } : { closeBundle: run }),
 	};
 };
 
-export default aislopVite;
+export default slopdetectorVite;

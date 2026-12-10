@@ -1,22 +1,22 @@
 import {
-	type AislopRunResult,
-	createAislopCiWorkflow,
-	createAislopPackageScripts,
+	type SlopdetectorRunResult,
+	createSlopdetectorCiWorkflow,
+	createSlopdetectorPackageScripts,
 } from "./core.js";
-import aislopVite, { type AislopViteOptions, type VitePluginLike, runViteAislop } from "./vite.js";
+import slopdetectorVite, { type SlopdetectorViteOptions, type VitePluginLike, runViteSlopdetector } from "./vite.js";
 
-export type AislopSvelteKitOptions = Omit<AislopViteOptions, "framework">;
+export type SlopdetectorSvelteKitOptions = Omit<SlopdetectorViteOptions, "framework">;
 
-export const createSvelteKitAislopScripts = (): Record<string, string> =>
-	createAislopPackageScripts("sveltekit");
+export const createSvelteKitSlopdetectorScripts = (): Record<string, string> =>
+	createSlopdetectorPackageScripts("sveltekit");
 
-export const createSvelteKitAislopWorkflow = (): string => createAislopCiWorkflow();
+export const createSvelteKitSlopdetectorWorkflow = (): string => createSlopdetectorCiWorkflow();
 
-export const runSvelteKitAislop = async (
-	options: AislopSvelteKitOptions = {},
-): Promise<AislopRunResult> => runViteAislop({ ...options, framework: "sveltekit" });
+export const runSvelteKitSlopdetector = async (
+	options: SlopdetectorSvelteKitOptions = {},
+): Promise<SlopdetectorRunResult> => runViteSlopdetector({ ...options, framework: "sveltekit" });
 
-const aislopSvelteKit = (options: AislopSvelteKitOptions = {}): VitePluginLike =>
-	aislopVite({ ...options, framework: "sveltekit" });
+const slopdetectorSvelteKit = (options: SlopdetectorSvelteKitOptions = {}): VitePluginLike =>
+	slopdetectorVite({ ...options, framework: "sveltekit" });
 
-export default aislopSvelteKit;
+export default slopdetectorSvelteKit;

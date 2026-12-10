@@ -14,28 +14,28 @@ fn write(path: &Path, text: &str) {
 }
 
 fn invoke(root: &Path, args: &[&str]) -> Output {
-    let tools = std::env::var_os("AISLOP_TEST_TOOL_DIR");
+    let tools = std::env::var_os("SLOPDETECTOR_TEST_TOOL_DIR");
     invoke_with_tools(root, args, tools.as_deref().map(Path::new))
 }
 
 fn invoke_with_tools(root: &Path, args: &[&str], tools: Option<&Path>) -> Output {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_aisloprust"));
+    let mut command = Command::new(env!("CARGO_BIN_EXE_slopdetector"));
     command
         .args(args)
         .current_dir(root)
-        .env("AISLOP_NO_HISTORY", "1")
+        .env("SLOPDETECTOR_NO_HISTORY", "1")
         .env("AISLOP_NO_TELEMETRY", "1")
         .env("AISLOP_NO_UPDATE_NOTIFIER", "1")
         .env("NO_COLOR", "1")
         .env("RAYON_NUM_THREADS", "2");
     if let Some(tools) = tools {
-        command.env("AISLOPRUST_TOOL_DIR", tools);
+        command.env("SLOPDETECTOR_TOOL_DIR", tools);
     }
     command.output().expect("run native CLI")
 }
 
 fn standard_repo(root: &Path) {
-    write(&root.join(".aislop/config.yml"), CONFIG);
+    write(&root.join(".slopdetector/config.yml"), CONFIG);
     write(&root.join("source.py"), PYTHON);
 }
 
@@ -71,7 +71,7 @@ fn dry_run_reports_plan_without_creating_files_or_running_checks() {
         PYTHON
     );
     assert!(!root.path().join("should-not-exist").exists());
-    assert!(!root.path().join(".aislop-fix.lock").exists());
+    assert!(!root.path().join(".slopdetector-fix.lock").exists());
 }
 
 #[test]
@@ -84,7 +84,7 @@ fn safe_fix_removes_only_the_unused_specifier() {
         fs::read_to_string(root.path().join("source.py")).unwrap(),
         REPAIRED
     );
-    assert!(!root.path().join(".aislop-fix.lock").exists());
+    assert!(!root.path().join(".slopdetector-fix.lock").exists());
 }
 
 #[test]
@@ -112,7 +112,7 @@ fn failed_check_rolls_back_only_repair_writes_and_returns_its_status() {
         PYTHON
     );
     assert!(root.path().join("other.txt").exists());
-    assert!(!root.path().join(".aislop-fix.lock").exists());
+    assert!(!root.path().join(".slopdetector-fix.lock").exists());
 }
 
 #[test]
@@ -143,11 +143,11 @@ fn safe_fix_honors_staged_scope() {
 }
 
 #[test]
-#[ignore = "requires a .NET SDK in AISLOP_TEST_TOOL_DIR or PATH"]
+#[ignore = "requires a .NET SDK in SLOPDETECTOR_TEST_TOOL_DIR or PATH"]
 fn dotnet_formats_selected_csharp_file_and_preserves_excluded_files() {
     let root = tempdir().unwrap();
     write(
-        &root.path().join(".aislop/config.yml"),
+        &root.path().join(".slopdetector/config.yml"),
         concat!(
             "engines:\n  format: true\n  lint: false\n  security: false\n",
             "quality:\n  knip: off\nlint:\n  csharp:\n    projectEvaluation: true\n",
@@ -175,7 +175,7 @@ fn pnpm_force_repair_commits_workspace_and_lock_together_or_rolls_back() {
     let root = tempdir().unwrap();
     let tools = tempdir().unwrap();
     write(
-        &root.path().join(".aislop/config.yml"),
+        &root.path().join(".slopdetector/config.yml"),
         concat!(
             "engines:\n  format: false\n  lint: false\n  security: true\n",
             "  code-quality: false\n  ai-slop: false\nsecurity:\n  audit: true\n",
@@ -243,7 +243,7 @@ fn expo_force_alignment_respects_dry_run_and_rolls_back_on_failed_check() {
     let tools = tempdir().unwrap();
     let path = root.path();
     write(
-        &path.join(".aislop/config.yml"),
+        &path.join(".slopdetector/config.yml"),
         &format!("{CONFIG}\nlint:\n  expoDoctor: true\n"),
     );
     write(&path.join("node_modules/expo/package.json"), "{}");

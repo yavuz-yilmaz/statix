@@ -1,7 +1,7 @@
 {
-  "name": "aisloprust-vscode",
-  "displayName": "aisloprust",
-  "description": "Surface aisloprust code-quality findings as diagnostics in VS Code by shelling out to your installed aisloprust CLI.",
+  "name": "slopdetector-vscode",
+  "displayName": "slopdetector",
+  "description": "Surface slopdetector code-quality findings as diagnostics in VS Code by shelling out to your installed slopdetector CLI.",
   "version": "0.1.0",
   "publisher": "local-tools",
   "license": "MIT",
@@ -18,20 +18,20 @@
   "contributes": {
     "commands": [
       {
-        "command": "aisloprust.scanWorkspace",
-        "title": "aisloprust: Scan Workspace"
+        "command": "slopdetector.scanWorkspace",
+        "title": "slopdetector: Scan Workspace"
       }
     ],
     "configuration": {
-      "title": "aisloprust",
+      "title": "slopdetector",
       "properties": {
-        "aisloprust.path": {
+        "slopdetector.path": {
           "type": "string",
-          "default": "aisloprust",
+          "default": "slopdetector",
           "scope": "application",
-          "description": "User-level absolute path or PATH command for the aisloprust CLI executable. Workspace settings are ignored for security."
+          "description": "User-level absolute path or PATH command for the slopdetector CLI executable. Workspace settings are ignored for security."
         },
-        "aisloprust.scanOnSave": {
+        "slopdetector.scanOnSave": {
           "type": "boolean",
           "default": true,
           "description": "Refresh code-quality findings when a workspace file is saved."
