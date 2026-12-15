@@ -2,6 +2,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::io::{self, Write};
 
 use anyhow::Result;
+use serde::Serialize;
 use serde_json::{Value, json};
 
 use crate::baseline;
@@ -29,7 +30,10 @@ impl Report {
     }
 
     pub fn json(&self) -> Value {
-        let diagnostics: Vec<_> = self.diagnostics().map(assessed).collect();
+        json!(self)
+    }
+
+    fn engine_summary(&self) -> serde_json::Map<String, Value> {
         let mut engines = serde_json::Map::new();
         for result in &self.results {
             let mut item = json!({
@@ -52,31 +56,7 @@ impl Report {
             }
             engines.insert(result.engine.to_string(), item);
         }
-        let summary = self.summary();
-        let mut object = json!({
-            "schemaVersion": "1",
-            "cliVersion": VERSION,
-            "version": VERSION,
-            "score": self.score(),
-            "label": if self.coverage.scoreable { self.score.label } else { "not scored" },
-            "scoreable": self.coverage.scoreable,
-            "coverage": self.coverage,
-            "engines": engines,
-            "engineDefinitions": CATALOGUE.engine_definitions,
-            "diagnostics": diagnostics,
-            "findingAssessment": assessment_summary(self.diagnostics()),
-            "summary": {
-                "errors": summary.errors,
-                "warnings": summary.warnings,
-                "fixable": summary.fixable,
-                "files": self.coverage.supported_files,
-                "elapsed": elapsed(self.elapsed_ms),
-            },
-        });
-        if let Some(baseline) = &self.baseline {
-            object["baseline"] = json!(baseline);
-        }
-        object
+        engines
     }
 
     pub fn sarif(&self) -> Value {
@@ -185,6 +165,55 @@ impl Report {
     }
 }
 
+// The CLI can stream diagnostics directly to stdout. Library consumers that
+// need a JSON value use the same representation through Report::json.
+impl Serialize for Report {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        use serde::ser::SerializeMap;
+
+        let mut map = serializer.serialize_map(Some(12 + usize::from(self.baseline.is_some())))?;
+        map.serialize_entry("schemaVersion", "1")?;
+        map.serialize_entry("cliVersion", VERSION)?;
+        map.serialize_entry("version", VERSION)?;
+        map.serialize_entry("score", &self.score())?;
+        let label = if self.coverage.scoreable {
+            self.score.label
+        } else {
+            "not scored"
+        };
+        map.serialize_entry("label", label)?;
+        map.serialize_entry("scoreable", &self.coverage.scoreable)?;
+        map.serialize_entry("coverage", &self.coverage)?;
+        map.serialize_entry("engines", &self.engine_summary())?;
+        map.serialize_entry("engineDefinitions", &CATALOGUE.engine_definitions)?;
+        map.serialize_entry("diagnostics", &Diagnostics(self))?;
+        map.serialize_entry("findingAssessment", &assessment_summary(self.diagnostics()))?;
+        let summary = self.summary();
+        map.serialize_entry(
+            "summary",
+            &json!({
+                "errors": summary.errors,
+                "warnings": summary.warnings,
+                "fixable": summary.fixable,
+                "files": self.coverage.supported_files,
+                "elapsed": elapsed(self.elapsed_ms),
+            }),
+        )?;
+        if let Some(baseline) = &self.baseline {
+            map.serialize_entry("baseline", baseline)?;
+        }
+        map.end()
+    }
+}
+
+struct Diagnostics<'a>(&'a Report);
+
+impl Serialize for Diagnostics<'_> {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.collect_seq(self.0.diagnostics().map(assessed))
+    }
+}
+
 #[derive(Default)]
 pub struct Totals {
     pub errors: usize,
@@ -200,9 +229,11 @@ fn elapsed(ms: f64) -> String {
     }
 }
 
-pub fn write_json(value: &Value, mut out: impl Write) -> Result<()> {
+pub fn write_json(value: &impl Serialize, out: impl Write) -> Result<()> {
+    let mut out = io::BufWriter::new(out);
     serde_json::to_writer(&mut out, value)?;
     writeln!(out)?;
+    out.flush()?;
     Ok(())
 }
 
@@ -269,7 +300,24 @@ fn assess(finding: &Diagnostic) -> (&'static str, &'static str, &'static str) {
     }
 }
 
-fn assessed(finding: &Diagnostic) -> Value {
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Assessed<'a> {
+    #[serde(flatten)]
+    finding: &'a Diagnostic,
+    assessment: Assessment,
+    score_impact: &'static scoring::RuleImpact,
+    force_fixable: bool,
+}
+
+#[derive(Serialize)]
+struct Assessment {
+    kind: &'static str,
+    confidence: &'static str,
+    label: &'static str,
+}
+
+fn assessed(finding: &Diagnostic) -> Assessed<'_> {
     let (kind, confidence, label) = assess(finding);
     let force_fixable = !finding.fixable
         && (matches!(
@@ -279,11 +327,16 @@ fn assessed(finding: &Diagnostic) -> Value {
             && matches!(finding.detail.as_deref(), Some("npm" | "pnpm")))
             || (finding.rule.starts_with("expo-doctor/")
                 && finding.rule != "expo-doctor/config-error"));
-    let mut value = json!(finding);
-    value["assessment"] = json!({"kind": kind, "confidence": confidence, "label": label});
-    value["scoreImpact"] = json!(scoring::impact(&finding.rule));
-    value["forceFixable"] = json!(force_fixable);
-    value
+    Assessed {
+        finding,
+        assessment: Assessment {
+            kind,
+            confidence,
+            label,
+        },
+        score_impact: scoring::impact(&finding.rule),
+        force_fixable,
+    }
 }
 
 fn assessment_summary<'a>(diagnostics: impl Iterator<Item = &'a Diagnostic>) -> Value {

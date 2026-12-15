@@ -9,24 +9,33 @@ use super::{contains_name, finding, indent, is_js, is_non_production, lex::Sourc
 mod data;
 mod js_resolution;
 mod python_resolution;
+mod references;
 
-pub(super) fn run(context: &Context<'_>, out: &mut Vec<Diagnostic>) {
-    let manifest = ImportEnvironment::load(context);
-    for file in context.files {
-        if !is_js(file.language) && file.language != Language::Python {
-            continue;
+use references::References;
+
+pub(super) fn check_file(
+    context: &Context<'_>,
+    manifest: &ImportEnvironment,
+    source: &Source<'_>,
+    out: &mut Vec<Diagnostic>,
+) {
+    let file = source.file;
+    if is_js(file.language) {
+        duplicate_imports(source, out);
+        if manifest.has_js && !is_non_production(&file.path) {
+            detect_js_imports(context, manifest, source, out);
         }
-        let source = Source::new(file);
-        if is_js(file.language) {
-            duplicate_imports(&source, out);
-            if manifest.has_js && !is_non_production(&file.path) {
-                detect_js_imports(context, &manifest, &source, out);
-            }
-        } else if !is_non_production(&file.path) {
-            detect_python_imports(context, &manifest, &source, out);
+    } else if file.language == Language::Python {
+        if !is_non_production(&file.path) {
+            detect_python_imports(context, manifest, source, out);
         }
-        unused_imports(context, &source, out);
+    } else {
+        return;
     }
+    unused_imports(context, source, out);
+}
+
+pub(super) fn check_project(context: &Context<'_>, out: &mut Vec<Diagnostic>) {
     duplicate_requirements(context, out);
     unused_css(context, out);
 }
@@ -34,6 +43,9 @@ pub(super) fn run(context: &Context<'_>, out: &mut Vec<Diagnostic>) {
 fn duplicate_imports(source: &Source<'_>, out: &mut Vec<Diagnostic>) {
     let mut buckets = BTreeMap::new();
     for (i, line) in source.code().split('\n').enumerate() {
+        if !line.trim_start().starts_with("import") {
+            continue;
+        }
         let Some(m) = re!(r#"^\s*import\s+([^;]*?)\s+from\s+["']([^"']+)["']"#).captures(line)
         else {
             continue;
@@ -66,6 +78,9 @@ fn duplicate_imports(source: &Source<'_>, out: &mut Vec<Diagnostic>) {
 }
 
 fn unused_imports(context: &Context<'_>, source: &Source<'_>, out: &mut Vec<Diagnostic>) {
+    if !source.raw().contains("import") {
+        return;
+    }
     let raw: Vec<_> = source.raw().split('\n').collect();
     let mut excluded = BTreeSet::new();
     let mut symbols = Vec::new();
@@ -74,6 +89,10 @@ fn unused_imports(context: &Context<'_>, source: &Source<'_>, out: &mut Vec<Diag
     while i < raw.len() {
         let line = raw[i].trim();
         if python {
+            if !line.starts_with("from") && !line.starts_with("import") {
+                i += 1;
+                continue;
+            }
             if let Some(m) = re!(r"^from\s+([\w.]+)\s+import\s+(.+)").captures(line) {
                 excluded.insert(i);
                 if &m[1] != "__future__" && m[2].trim() != "*" {
@@ -143,16 +162,17 @@ fn unused_imports(context: &Context<'_>, source: &Source<'_>, out: &mut Vec<Diag
     if symbols.is_empty() {
         return;
     }
-    let body = raw
-        .iter()
-        .enumerate()
-        .filter_map(|(i, line)| (!excluded.contains(&i)).then_some(*line))
-        .collect::<Vec<_>>()
-        .join("\n");
+    let mut references = References::new(symbols.iter().map(|(_, name)| name.as_str()));
+    // Imported names cannot span a newline.
+    for (i, line) in raw.iter().enumerate() {
+        if !excluded.contains(&i) && references.search(line) {
+            break;
+        }
+    }
     let public_api = source.file.path.rsplit('/').next() == Some("__init__.py");
-    for (line, name) in symbols {
-        if body.contains(&name)
-            || (public_api && used_python_reexport(context, &source.file.path, &name))
+    for (line, name) in &symbols {
+        if references.contains(name)
+            || (public_api && used_python_reexport(context, &source.file.path, name))
         {
             continue;
         }
@@ -160,7 +180,7 @@ fn unused_imports(context: &Context<'_>, source: &Source<'_>, out: &mut Vec<Diag
             source.file,
             "unused-import",
             Severity::Warning,
-            line,
+            *line,
             0,
             format!("Imported symbol '{name}' is never used"),
             if public_api {
@@ -212,7 +232,7 @@ fn used_python_reexport(context: &Context<'_>, source_path: &str, name: &str) ->
 }
 
 #[derive(Default)]
-struct ImportEnvironment {
+pub(super) struct ImportEnvironment {
     has_js: bool,
     root_project: PathBuf,
     js: BTreeMap<PathBuf, JsPackage>,
@@ -230,7 +250,7 @@ struct JsPackage {
 }
 
 impl ImportEnvironment {
-    fn load(context: &Context<'_>) -> Self {
+    pub(super) fn load(context: &Context<'_>) -> Self {
         let root = context
             .root
             .canonicalize()
@@ -244,27 +264,16 @@ impl ImportEnvironment {
             .files
             .iter()
             .any(|file| file.language == Language::Python);
-        let mut candidates: BTreeSet<_> =
-            context.project_candidates.iter().map(Path::new).collect();
-        candidates.extend(
-            [
-                "package.json",
-                "tsconfig.json",
-                "jsconfig.json",
-                "requirements.txt",
-                "pyproject.toml",
-                "Pipfile",
-                "main.wasp",
-            ]
-            .map(Path::new),
-        );
-        for candidate in candidates {
-            let name = candidate
-                .file_name()
-                .and_then(|path| path.to_str())
-                .unwrap_or("");
-            let dir = candidate.parent().unwrap_or(Path::new(""));
-            if js_files && name == "package.json" {
+        if js_files {
+            let candidates: BTreeSet<_> = context
+                .project_candidates
+                .iter()
+                .map(Path::new)
+                .filter(|path| path.file_name().is_some_and(|name| name == "package.json"))
+                .chain(std::iter::once(Path::new("package.json")))
+                .collect();
+            for candidate in candidates {
+                let dir = candidate.parent().unwrap_or(Path::new(""));
                 let document = read_owned(&env.root_project, candidate)
                     .and_then(|content| serde_json::from_str::<serde_json::Value>(&content).ok());
                 let Some(document) = document.filter(serde_json::Value::is_object) else {
@@ -498,6 +507,9 @@ fn detect_js_imports(
         .zip(source.structural().split('\n'))
         .enumerate()
     {
+        if !structure.contains("import") && !structure.contains("require") {
+            continue;
+        }
         for pattern in patterns {
             for m in pattern.captures_iter(code) {
                 let keyword = m.get(1).expect("keyword");
@@ -652,11 +664,13 @@ fn detect_python_imports(
         if type_only_indent.is_some_and(|level| indent(line) <= level) {
             type_only_indent = None;
         }
-        if re!(r"^\s*if\s+(?:[\w.]+\.)?TYPE_CHECKING\b").is_match(line) {
+        if line.contains("TYPE_CHECKING")
+            && re!(r"^\s*if\s+(?:[\w.]+\.)?TYPE_CHECKING\b").is_match(line)
+        {
             type_only_indent = Some(indent(line));
             continue;
         }
-        if type_only_indent.is_some() {
+        if type_only_indent.is_some() || !line.contains("import") {
             continue;
         }
         let from = re!(r"^\s*from\s+([\w.]+)\s+import\b").captures(line);
@@ -733,6 +747,12 @@ fn local_python_module(import_root: &Path, file_path: &Path, spec: &str) -> bool
 }
 
 fn requirements_name(path: &str) -> bool {
+    if !path
+        .rsplit_once('.')
+        .is_some_and(|(_, ext)| ext.eq_ignore_ascii_case("txt") || ext.eq_ignore_ascii_case("in"))
+    {
+        return false;
+    }
     re!(r"(?i)^(?:[\w.-]*[-_.])?requirements(?:[-_.][\w.-]*)?\.(?:txt|in)$").is_match(path)
 }
 
@@ -784,22 +804,67 @@ fn duplicate_requirements(context: &Context<'_>, out: &mut Vec<Diagnostic>) {
     }
 }
 
+fn stylesheet(path: &str) -> bool {
+    path.rsplit_once('.')
+        .is_some_and(|(_, ext)| ext.eq_ignore_ascii_case("css") || ext.eq_ignore_ascii_case("scss"))
+}
+
+fn css_without_comments(text: &str) -> String {
+    re!(r"(?s)/\*.*?\*/")
+        .replace_all(text, |span: &regex::Captures<'_>| {
+            span[0]
+                .chars()
+                .map(|ch| if ch == '\n' { '\n' } else { ' ' })
+                .collect::<String>()
+        })
+        .into_owned()
+}
+
 fn unused_css(context: &Context<'_>, out: &mut Vec<Diagnostic>) {
-    let stylesheet = |path: &str| {
-        path.to_ascii_lowercase().ends_with(".css") || path.to_ascii_lowercase().ends_with(".scss")
-    };
-    let styles: Vec<_> = context
-        .candidates
-        .iter()
-        .filter(|path| stylesheet(path))
-        .collect();
-    if styles.is_empty() {
+    if !context.candidates.iter().any(|name| stylesheet(name)) {
         return;
     }
     let root = context
         .root
         .canonicalize()
         .unwrap_or_else(|_| context.root.to_owned());
+    let token = re!(r"\.(-?[A-Za-z_][\w-]*)");
+    let utility = re!(
+        r"^(?:m|p)(?:[trblxy])?-(?:\d|px|auto|\[)|^(?:w|h|min-w|min-h|max-w|max-h)-|^(?:text|bg|border|ring|from|via|to|fill|stroke)-(?:\[|(?:red|blue|green|gray|grey|slate|zinc|neutral|stone|amber|yellow|lime|emerald|teal|cyan|sky|indigo|violet|purple|fuchsia|pink|rose|orange|white|black|transparent|current)\b)|^(?:flex|grid|gap|space|inset|top|bottom|left|right|z|order|col|row|justify|items|content|self|place)-|^(?:rounded|shadow|opacity|leading|tracking|font|duration|delay|ease|translate|scale|rotate|skew|origin|cursor|select|overflow|object|aspect|columns|divide|backdrop|blur|brightness|contrast|grayscale|saturate|sepia)-|^(?:flex|grid|block|inline|hidden|table|contents|container|relative|absolute|fixed|sticky|static|truncate|italic|underline|uppercase|lowercase|capitalize|antialiased|sr-only|astro-[\w-]+|shiki)$"
+    );
+    let mut candidates = Vec::new();
+    let mut styles = BTreeMap::new();
+    for name in context.candidates.iter().filter(|name| stylesheet(name)) {
+        let Some(text) = read_owned(&root, Path::new(name)) else {
+            continue;
+        };
+        let text = css_without_comments(&text);
+        let mut seen: BTreeSet<&str> = BTreeSet::new();
+        for (i, line) in text.lines().enumerate() {
+            for m in token.captures_iter(line) {
+                let class_name = m.get(1).expect("class name").as_str();
+                if !seen.insert(class_name)
+                    || utility.is_match(class_name)
+                    || ["group-", "peer-", "motion-"]
+                        .iter()
+                        .any(|prefix| class_name.contains(prefix))
+                {
+                    continue;
+                }
+                candidates.push((name, i + 1, class_name.to_owned()));
+            }
+        }
+        styles.insert(name, text);
+    }
+    if candidates.is_empty() {
+        return;
+    }
+    // A reference to any hyphenated prefix also contains the shortest one.
+    // Keep overlapping matches (e.g. "card" inside "postcard").
+    fn lookup_key(name: &str) -> &str {
+        name.find('-').map_or(name, |at| &name[..=at])
+    }
+    let mut references = References::new(candidates.iter().map(|(_, _, class)| lookup_key(class)));
     let allow_ref = |path: &str| {
         let path = path.to_ascii_lowercase();
         path.rsplit_once('.').is_some_and(|(_, ext)| {
@@ -825,85 +890,48 @@ fn unused_css(context: &Context<'_>, out: &mut Vec<Diagnostic>) {
             )
         })
     };
-    let mut corpus = String::new();
-    let mut style_content = BTreeMap::new();
-    let token = re!(r"\.(-?[A-Za-z_][\w-]*)");
-    let class = |text: &str| -> String {
-        re!(r"(?s)/\*.*?\*/")
-            .replace_all(text, |span: &regex::Captures<'_>| {
-                span[0]
-                    .chars()
-                    .map(|char| if char == '\n' { '\n' } else { ' ' })
-                    .collect::<String>()
-            })
-            .into_owned()
-    };
     for name in context
         .project_candidates
         .iter()
         .filter(|name| allow_ref(name))
     {
-        let Some(text) = read_owned(&root, Path::new(name)) else {
-            continue;
-        };
         if stylesheet(name) {
-            let text = class(&text);
+            let Some(text) = styles.remove(name).or_else(|| {
+                read_owned(&root, Path::new(name)).map(|text| css_without_comments(&text))
+            }) else {
+                continue;
+            };
             for line in text.lines() {
                 let selector = !line.contains("@apply")
                     && (line.contains('{')
                         || re!(r"^\s*\.[\w-]").is_match(line)
                         || line.trim_end().ends_with(','));
-                if selector {
-                    corpus.push_str(&token.replace_all(line, " "));
+                let reference = if selector {
+                    token.replace_all(line, " ")
                 } else {
-                    corpus.push_str(line);
+                    line.into()
+                };
+                if references.search(&reference) {
+                    return;
                 }
-                corpus.push('\n');
             }
-            if styles.contains(&name) {
-                style_content.insert(name, text);
-            }
-        } else {
-            corpus.push_str(&text);
-            corpus.push('\n');
+        } else if let Some(text) = read_owned(&root, Path::new(name))
+            && references.search(&text)
+        {
+            return;
         }
     }
 
-    let utility = re!(
-        r"^(?:m|p)(?:[trblxy])?-(?:\d|px|auto|\[)|^(?:w|h|min-w|min-h|max-w|max-h)-|^(?:text|bg|border|ring|from|via|to|fill|stroke)-(?:\[|(?:red|blue|green|gray|grey|slate|zinc|neutral|stone|amber|yellow|lime|emerald|teal|cyan|sky|indigo|violet|purple|fuchsia|pink|rose|orange|white|black|transparent|current)\b)|^(?:flex|grid|gap|space|inset|top|bottom|left|right|z|order|col|row|justify|items|content|self|place)-|^(?:rounded|shadow|opacity|leading|tracking|font|duration|delay|ease|translate|scale|rotate|skew|origin|cursor|select|overflow|object|aspect|columns|divide|backdrop|blur|brightness|contrast|grayscale|saturate|sepia)-|^(?:flex|grid|block|inline|hidden|table|contents|container|relative|absolute|fixed|sticky|static|truncate|italic|underline|uppercase|lowercase|capitalize|antialiased|sr-only|astro-[\w-]+|shiki)$"
-    );
-    for name in styles {
-        let Some(text) = style_content
-            .remove(name)
-            .or_else(|| read_owned(&root, Path::new(name)).map(|text| class(&text)))
-        else {
-            continue;
-        };
-        let file = SourceFile {
-            path: name.clone(),
-            language: Language::JavaScript,
-            text: String::new(),
-        };
-        let mut seen: BTreeSet<&str> = BTreeSet::new();
-        for (i, line) in text.lines().enumerate() {
-            for m in token.captures_iter(line) {
-                let class_name = m.get(1).expect("class name").as_str();
-                if !seen.insert(class_name)
-                    || utility.is_match(class_name)
-                    || ["group-", "peer-", "motion-"]
-                        .iter()
-                        .any(|prefix| class_name.contains(prefix))
-                    || corpus.contains(class_name)
-                    || class_name
-                        .match_indices('-')
-                        .any(|(i, _)| corpus.contains(&class_name[..=i]))
-                {
-                    continue;
-                }
-                out.push(finding(&file, "unused-css", Severity::Warning, i + 1, 0,
+    for (name, line, class_name) in &candidates {
+        if !references.contains(lookup_key(class_name)) {
+            let file = SourceFile {
+                path: (*name).clone(),
+                language: Language::JavaScript,
+                text: String::new(),
+            };
+            out.push(finding(&file, "unused-css", Severity::Warning, *line, 0,
                     format!("CSS class '.{class_name}' is defined but never referenced in the codebase"),
                     "Remove the dead CSS rule, or confirm the class is used dynamically and add a slopdetector-ignore comment.", false));
-            }
         }
     }
 }
@@ -916,7 +944,7 @@ mod tests {
         model::{Language, SourceFile},
     };
 
-    use super::{Source, duplicate_imports, run};
+    use super::{Source, duplicate_imports};
 
     #[test]
     fn distinguishes_js_type_value_and_namespace_imports() {
@@ -972,7 +1000,13 @@ mod tests {
             jvm_security: false,
         };
         let mut out = Vec::new();
-        run(&context, &mut out);
+        super::check_file(
+            &context,
+            &super::ImportEnvironment::load(&context),
+            &Source::new(&source),
+            &mut out,
+        );
+        super::check_project(&context, &mut out);
         let missing: Vec<_> = out
             .iter()
             .filter(|d| d.rule == "ai-slop/hallucinated-import")

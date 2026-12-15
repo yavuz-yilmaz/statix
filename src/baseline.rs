@@ -107,10 +107,39 @@ pub fn complete_engines(results: &[EngineResult]) -> HashSet<EngineName> {
 fn fingerprint(text: &str) -> String {
     let normalized = text.split_whitespace().collect::<Vec<_>>().join(" ");
     let hash = Sha256::digest(normalized);
-    hash[..8].iter().map(|byte| format!("{byte:02x}")).collect()
+    let prefix = u64::from_be_bytes(hash[..8].try_into().expect("SHA-256 prefix"));
+    format!("{prefix:016x}")
 }
 
-fn read_source(root: &Path, file: &str) -> Option<String> {
+struct Source {
+    text: String,
+    starts: Vec<usize>,
+    occurrences: Option<HashMap<String, usize>>,
+}
+
+impl Source {
+    fn line(&self, number: usize) -> Option<&str> {
+        let start = *self.starts.get(number - 1)?;
+        let end = self
+            .starts
+            .get(number)
+            .map_or(self.text.len(), |next| next - 1);
+        Some(&self.text[start..end])
+    }
+
+    fn count(&mut self, hash: &str) -> usize {
+        let occurrences = self.occurrences.get_or_insert_with(|| {
+            let mut counts = HashMap::new();
+            for line in self.text.split('\n') {
+                *counts.entry(fingerprint(line)).or_default() += 1;
+            }
+            counts
+        });
+        occurrences.get(hash).copied().unwrap_or_default()
+    }
+}
+
+fn read_source(root: &Path, file: &str) -> Option<Source> {
     let file = Path::new(file);
     if file
         .components()
@@ -122,13 +151,21 @@ fn read_source(root: &Path, file: &str) -> Option<String> {
     if !file.starts_with(root) {
         return None;
     }
-    fs::read_to_string(file).ok()
+    let text = fs::read_to_string(file).ok()?;
+    let starts = std::iter::once(0)
+        .chain(text.match_indices('\n').map(|(i, _)| i + 1))
+        .collect();
+    Some(Source {
+        text,
+        starts,
+        occurrences: None,
+    })
 }
 
 fn make_entry(
     diagnostic: &Diagnostic,
     root: &Path,
-    sources: &mut HashMap<String, Option<String>>,
+    sources: &mut HashMap<String, Option<Source>>,
 ) -> Entry {
     let path = Path::new(&diagnostic.file_path);
     let file = normalized_path(path.strip_prefix(root).unwrap_or(path));
@@ -139,8 +176,8 @@ fn make_entry(
             .entry(file.clone())
             .or_insert_with(|| read_source(root, &file));
         let line = source
-            .as_deref()
-            .and_then(|text| text.split('\n').nth(diagnostic.line - 1))
+            .as_ref()
+            .and_then(|source| source.line(diagnostic.line))
             .unwrap_or("");
         fingerprint(line)
     };
@@ -242,12 +279,9 @@ pub fn apply(
                 0
             }
         } else {
-            let occurrences = source.as_deref().map_or(0, |source| {
-                source
-                    .split('\n')
-                    .filter(|line| fingerprint(line) == entry.fingerprint)
-                    .count()
-            });
+            let occurrences = source
+                .as_mut()
+                .map_or(0, |source| source.count(&entry.fingerprint));
             let unreported = occurrences.saturating_sub(reported.get(&key).copied().unwrap_or(0));
             available.saturating_sub(unreported)
         };
@@ -288,5 +322,27 @@ pub fn prune(baseline: Baseline, stale: Vec<Entry>) -> Baseline {
                 (entry.count > 0).then_some(entry)
             })
             .collect(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn line_index_and_stale_counts_preserve_whitespace_and_repetitions() {
+        let root = tempfile::tempdir().unwrap();
+        let text = "  çağrı(  1 )\r\nçağrı( 1 )\nother\n";
+        fs::write(root.path().join("lib.rs"), text).unwrap();
+        let mut source = read_source(root.path(), "lib.rs").unwrap();
+        for (i, line) in text.split('\n').enumerate() {
+            assert_eq!(source.line(i + 1), Some(line));
+        }
+        assert_eq!(source.line(5), None);
+        assert_eq!(source.count(&fingerprint("çağrı( 1 )")), 2);
+        assert_eq!(source.count(&fingerprint("other")), 1);
+        assert_eq!(source.count(&fingerprint("")), 1);
+        assert_eq!(source.count(&fingerprint("missing")), 0);
+        assert_eq!(fingerprint(""), "e3b0c44298fc1c14");
     }
 }

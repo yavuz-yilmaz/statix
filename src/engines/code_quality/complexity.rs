@@ -1,10 +1,10 @@
 use std::borrow::Cow;
-use std::sync::LazyLock;
+use std::sync::{LazyLock, OnceLock};
 
 use regex::Regex;
 
 use super::{finding, initializers};
-use crate::engines::tools::{is_generated, mask_source};
+use crate::engines::tools::mask_source;
 use crate::model::{Diagnostic, Language, SourceFile};
 
 static EXEMPT_PATH: LazyLock<Regex> = LazyLock::new(|| {
@@ -49,12 +49,13 @@ static FUNCTIONS: LazyLock<Vec<FunctionPattern>> = LazyLock::new(|| {
             &[Language::Cpp], FunctionKind::CppMember),
     ]
     .into_iter()
-    .map(|(regex, languages, kind)| FunctionPattern { compiled: Regex::new(regex).unwrap(), languages, kind })
+    .map(|(regex, languages, kind)| FunctionPattern { regex, compiled: OnceLock::new(), languages, kind })
     .collect()
 });
 
 struct FunctionPattern {
-    compiled: Regex,
+    regex: &'static str,
+    compiled: OnceLock<Regex>,
     languages: &'static [Language],
     kind: FunctionKind,
 }
@@ -103,7 +104,7 @@ fn data_file(source: &str) -> bool {
 }
 
 pub(super) fn check(file: &SourceFile, limit: Limits, findings: &mut Vec<Diagnostic>) {
-    if is_generated(file) || EXEMPT_PATH.is_match(&file.path) || EXEMPT_FILE.is_match(&file.path) {
+    if EXEMPT_PATH.is_match(&file.path) || EXEMPT_FILE.is_match(&file.path) {
         return;
     }
     let lower = file.path.to_ascii_lowercase();
@@ -200,6 +201,12 @@ fn functions(file: &SourceFile, ext: &str) -> Vec<Function> {
     let candidates: Vec<_> = FUNCTIONS
         .iter()
         .filter(|pattern| pattern.languages.contains(&file.language))
+        .map(|pattern| {
+            let regex = pattern
+                .compiled
+                .get_or_init(|| Regex::new(pattern.regex).unwrap());
+            (pattern.kind, regex)
+        })
         .collect();
     let mut found = Vec::new();
     for index in 0..lines.len() {
@@ -208,26 +215,27 @@ fn functions(file: &SourceFile, ext: &str) -> Vec<Function> {
         } else {
             Cow::Borrowed(lines[index])
         };
-        for pattern in &candidates {
-            if pattern.kind == FunctionKind::CppMember && matches!(ext, "c" | "h") {
+        if !signature.contains('(') {
+            continue;
+        }
+        for &(kind, regex) in &candidates {
+            if kind == FunctionKind::CppMember && matches!(ext, "c" | "h") {
                 continue;
             }
-            if matches!(
-                pattern.kind,
-                FunctionKind::CppMember | FunctionKind::CDeclaration
-            ) && STATEMENT_KEYWORD.is_match(signature.trim_start())
+            if matches!(kind, FunctionKind::CppMember | FunctionKind::CDeclaration)
+                && STATEMENT_KEYWORD.is_match(signature.trim_start())
             {
                 continue;
             }
-            let Some(matched) = pattern.compiled.captures(&signature) else {
+            let Some(matched) = regex.captures(&signature) else {
                 continue;
             };
             let name = matched[1].to_owned();
             let raw_params = matched.get(2).map_or("", |group| group.as_str());
-            if pattern.kind == FunctionKind::Arrow && !block_arrow(&code[index..]) {
+            if kind == FunctionKind::Arrow && !block_arrow(&code[index..]) {
                 break;
             }
-            let (end, nesting, effective, params) = if pattern.kind == FunctionKind::Python {
+            let (end, nesting, effective, params) = if kind == FunctionKind::Python {
                 let (sig_end, params) = python_signature(&code, index);
                 let (end, nesting) = python_end(&code, index, sig_end);
                 let range = lines.get(sig_end + 1..=end).unwrap_or_default();

@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use crate::model::{Language, SourceFile};
 
 use super::is_js;
@@ -60,8 +62,9 @@ impl<'a> Source<'a> {
                 continue;
             }
 
-            if let Some((opener, closer, escapes, multiline)) =
-                string_delimiter(bytes, at, file.language)
+            if matches!(bytes[at], b'\'' | b'"' | b'`' | b'r')
+                && let Some((opener, closer, escapes, multiline)) =
+                    string_delimiter(bytes, at, file.language)
             {
                 let start = at + opener;
                 let end = if file.language == Language::Python && python_f_string(bytes, at) {
@@ -183,7 +186,7 @@ fn string_delimiter(
     bytes: &[u8],
     start: usize,
     language: Language,
-) -> Option<(usize, Vec<u8>, bool, bool)> {
+) -> Option<(usize, Cow<'_, [u8]>, bool, bool)> {
     let byte = bytes[start];
     let tail = &bytes[start..];
     if language == Language::Rust && byte == b'r' {
@@ -191,7 +194,7 @@ fn string_delimiter(
         if tail.get(1 + hashes) == Some(&b'"') {
             let mut end = vec![b'"'];
             end.resize(hashes + 1, b'#');
-            return Some((hashes + 2, end, false, true));
+            return Some((hashes + 2, Cow::Owned(end), false, true));
         }
     }
     if language == Language::Rust && byte == b'\'' {
@@ -201,7 +204,7 @@ fn string_delimiter(
         }
     }
     if byte == b'`' && (is_js(language) || language == Language::Go) {
-        return Some((1, vec![byte], language != Language::Go, true));
+        return Some((1, Cow::Borrowed(&tail[..1]), language != Language::Go, true));
     }
     if !matches!(byte, b'\'' | b'"') {
         return None;
@@ -212,9 +215,14 @@ fn string_delimiter(
             Language::Python | Language::Java | Language::Scala | Language::CSharp
         )
     {
-        return Some((3, vec![byte; 3], language == Language::Python, true));
+        return Some((
+            3,
+            Cow::Borrowed(&tail[..3]),
+            language == Language::Python,
+            true,
+        ));
     }
-    Some((1, vec![byte], true, false))
+    Some((1, Cow::Borrowed(&tail[..1]), true, false))
 }
 
 fn string_end(

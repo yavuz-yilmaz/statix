@@ -311,6 +311,9 @@ fn directive_start(line: &str) -> Option<regex::Captures<'_>> {
 }
 
 fn parse_directives(source: &str) -> Vec<(Option<usize>, Vec<String>)> {
+    if !contains_ignore_marker(source) {
+        return Vec::new();
+    }
     source
         .lines()
         .enumerate()

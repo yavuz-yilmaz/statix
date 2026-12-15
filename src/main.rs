@@ -939,7 +939,7 @@ fn run_scan(args: ScanArgs, ci: bool, human: bool, out: &mut impl Write) -> Resu
     }
     let result = prepared.run();
     match output {
-        Some(Output::Json) => report::write_json(&result.json(), &mut *out)?,
+        Some(Output::Json) => report::write_json(&result, &mut *out)?,
         Some(Output::Sarif) => report::write_json(&result.sarif(), &mut *out)?,
         None => {
             result.write_human(out, args.verbose)?;

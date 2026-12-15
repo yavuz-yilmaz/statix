@@ -15,6 +15,7 @@ dependencies = [
 name = "slopdetector"
 version = "0.1.0"
 dependencies = [
+ "aho-corasick",
  "anyhow",
  "chrono",
  "clap",

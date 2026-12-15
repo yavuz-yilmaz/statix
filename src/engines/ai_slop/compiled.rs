@@ -1,5 +1,8 @@
+use std::collections::{HashMap, HashSet};
+use std::sync::OnceLock;
+
 use crate::engines::Context;
-use crate::model::{Diagnostic, Language, Severity};
+use crate::model::{Diagnostic, Language, Severity, SourceFile};
 
 use super::{
     contains_name, finding,
@@ -10,9 +13,14 @@ use super::{
 
 mod c_family;
 
-pub(super) fn run(source: &Source<'_>, context: &Context<'_>, findings: &mut Vec<Diagnostic>) {
+pub(super) fn run(
+    source: &Source<'_>,
+    context: &Context<'_>,
+    go_index: &GoIndex<'_>,
+    findings: &mut Vec<Diagnostic>,
+) {
     match source.file.language {
-        Language::Go => go(source, context, findings),
+        Language::Go => go(source, go_index, findings),
         Language::Rust => rust(source, findings),
         Language::Ruby => ruby(source, findings),
         Language::Java | Language::Scala => jvm(source, findings),
@@ -68,7 +76,9 @@ fn macros(source: &Source<'_>, out: &mut Vec<Diagnostic>) {
         return;
     }
     for (i, line) in source.structural().split('\n').enumerate() {
-        if let Some(m) = re!(r"\b(todo|unimplemented)\s*!\s*\(").captures(line) {
+        if line.contains('!')
+            && let Some(m) = re!(r"\b(todo|unimplemented)\s*!\s*\(").captures(line)
+        {
             warning(
                 source,
                 out,
@@ -100,11 +110,15 @@ fn rust(source: &Source<'_>, out: &mut Vec<Diagnostic>) {
     }) {
         return;
     }
+    if !source.raw().contains(".unwrap") {
+        return;
+    }
     let raw: Vec<_> = source.raw().split('\n').collect();
     let test_ranges = rust_test_ranges(&raw);
     let comments = rust_comment_ranges(&raw);
     for (i, line) in raw.iter().enumerate() {
-        if line.trim_start().starts_with("//")
+        if !line.contains(".unwrap")
+            || line.trim_start().starts_with("//")
             || test_ranges
                 .iter()
                 .chain(&comments)
@@ -182,7 +196,7 @@ fn rust_comment_ranges(lines: &[&str]) -> Vec<std::ops::RangeInclusive<usize>> {
     ranges
 }
 
-fn go(source: &Source<'_>, context: &Context<'_>, out: &mut Vec<Diagnostic>) {
+fn go(source: &Source<'_>, index: &GoIndex<'_>, out: &mut Vec<Diagnostic>) {
     let code = source.structural();
     let package = |text| re!(r"(?m)^[ \t]*package\s+(\w+)").captures(text);
     let Some(own) = package(code) else { return };
@@ -199,6 +213,8 @@ fn go(source: &Source<'_>, context: &Context<'_>, out: &mut Vec<Diagnostic>) {
                 "testdata" | "testutil" | "testutils" | "tstest" | "ethtest" | "v4test" | "testing"
             )
         });
+    let mut shadowed = HashSet::new();
+    let mut checked_until = 0;
     for (i, line) in structure.iter().enumerate() {
         if check_panic && re!(r"\bpanic\s*\(").is_match(line) {
             let previous = raw[i.saturating_sub(3)..i].iter().rev();
@@ -240,11 +256,17 @@ fn go(source: &Source<'_>, context: &Context<'_>, out: &mut Vec<Diagnostic>) {
                 );
             }
         }
+        if !line.contains(',') || !line.contains('_') {
+            continue;
+        }
         for m in re!(r"\w+,\s*_\s*:?=\s*(\w+)\(").captures_iter(line) {
-            if source
+            let start = source
                 .comments
+                .partition_point(|comment| comment.line < i + 1);
+            if source.comments[start..]
                 .iter()
-                .filter(|comment| comment.line == i + 1 && !comment.block)
+                .take_while(|comment| comment.line == i + 1)
+                .filter(|comment| !comment.block)
                 .any(|comment| {
                     re!(r"^//\s*nolint(?::([\w,-]+))?")
                         .captures(comment.raw)
@@ -261,22 +283,35 @@ fn go(source: &Source<'_>, context: &Context<'_>, out: &mut Vec<Diagnostic>) {
                 continue;
             }
             let name = &m[1];
-            let before = &code[..source.starts[i]];
-            let scope = before
-                .rsplit_once("\nfunc ")
-                .map_or(before, |(_, scope)| scope);
-            let shadowed = scope.lines().any(|declaration| {
-                declaration.split_once(":=").is_some_and(|(left, _)| {
-                    left.split(',')
-                        .any(|token| token.split_whitespace().last() == Some(name))
-                }) || re!(r"\bvar\s+(\w+)\b")
-                    .captures(declaration)
-                    .is_some_and(|declaration| &declaration[1] == name)
-                    || re!(r"[(,]\s*(\w+)\s+func\b")
-                        .captures(declaration)
-                        .is_some_and(|declaration| &declaration[1] == name)
-            });
-            if !shadowed && go_returns_non_error(source, context, name, own) {
+            // Only declarations on previous lines can shadow this call.
+            for (j, &declaration) in structure[checked_until..i].iter().enumerate() {
+                let declaration = if checked_until + j > 0
+                    && let Some(signature) = declaration.strip_prefix("func ")
+                {
+                    shadowed.clear();
+                    signature
+                } else {
+                    declaration
+                };
+                if let Some((left, _)) = declaration.split_once(":=") {
+                    shadowed.extend(
+                        left.split(',')
+                            .filter_map(|token| token.split_whitespace().last()),
+                    );
+                }
+                if declaration.contains("var")
+                    && let Some(m) = re!(r"\bvar\s+(\w+)\b").captures(declaration)
+                {
+                    shadowed.insert(m.get(1).expect("variable").as_str());
+                }
+                if declaration.contains("func")
+                    && let Some(m) = re!(r"[(,]\s*(\w+)\s+func\b").captures(declaration)
+                {
+                    shadowed.insert(m.get(1).expect("parameter").as_str());
+                }
+            }
+            checked_until = i;
+            if !shadowed.contains(name) && index.returns_non_error(source, own, name) {
                 continue;
             }
             error(source, out, i + 1, "Error return value is being ignored");
@@ -284,82 +319,103 @@ fn go(source: &Source<'_>, context: &Context<'_>, out: &mut Vec<Diagnostic>) {
     }
 }
 
-fn go_returns_non_error(
-    source: &Source<'_>,
-    context: &Context<'_>,
-    name: &str,
-    package: &str,
-) -> bool {
-    let parent = |path: &str| {
-        path.rsplit_once('/')
-            .map_or("", |(parent, _)| parent)
-            .to_owned()
-    };
-    let directory = parent(&source.file.path);
-    let declaration = re!(r"(?m)^func\s+(\w+)\s*(?:\[[^\]]*\])?\s*\(");
-    let mut found = false;
-    for file in context
-        .project_files
-        .iter()
-        .chain(std::iter::once(source.file))
-    {
-        if file.language != Language::Go || parent(&file.path) != directory {
-            continue;
-        }
-        let masked;
-        let code = if file.path == source.file.path {
-            source.structural()
-        } else {
-            if !file.text.contains(name) {
-                continue;
-            }
-            masked = Source::new(file);
-            masked.structural()
-        };
-        if !re!(r"(?m)^package\s+(\w+)")
-            .captures(code)
-            .is_some_and(|m| &m[1] == package)
+// Index only directories that actually need a return-type lookup. A scoped
+// scan must still resolve functions declared in unchanged sibling files.
+pub(super) struct GoIndex<'a> {
+    directories: HashMap<&'a str, GoDirectory<'a>>,
+}
+
+#[derive(Default)]
+struct GoDirectory<'a> {
+    files: HashMap<&'a str, &'a SourceFile>,
+    packages: OnceLock<HashMap<String, HashMap<String, bool>>>,
+}
+
+fn go_directory(path: &str) -> &str {
+    path.rsplit_once('/').map_or("", |(dir, _)| dir)
+}
+
+impl<'a> GoIndex<'a> {
+    pub(super) fn new(context: &Context<'a>) -> Self {
+        let mut directories = HashMap::<_, GoDirectory>::new();
+        for file in context
+            .files
+            .iter()
+            .filter(|file| file.language == Language::Go)
         {
-            continue;
+            directories
+                .entry(go_directory(&file.path))
+                .or_default()
+                .files
+                .insert(&file.path, file);
         }
-        for m in declaration.captures_iter(code).filter(|m| &m[1] == name) {
-            let params_open = m.get(0).expect("match").end() - 1;
-            let Some(params_end) = matching_delimiter(code, params_open) else {
-                return false;
-            };
-            let rest = code[params_end + 1..].trim_start();
-            let result = if rest.starts_with('(') {
-                let Some(end) = matching_delimiter(rest, 0) else {
-                    return false;
-                };
-                let params = &rest[1..end];
-                let results = split_top_level(params, b',');
-                let Some(last) = results.last() else {
-                    return false;
-                };
-                last.trim()
-            } else {
-                let Some((result, _)) = rest.split_once('{') else {
-                    return false;
-                };
-                result.trim()
-            };
-            let result = result
-                .split_once(char::is_whitespace)
-                .map_or(result, |(left, right)| {
-                    if matches!(left, "map" | "chan" | "func") {
-                        result
-                    } else {
-                        right.trim()
-                    }
-                });
-            if !re!(r"^(?:bool|string|byte|rune|(?:u?int)(?:8|16|32|64)?|uintptr|float(?:32|64)|complex(?:64|128))$|^(?:\[\d*\]|map\[|chan\b|<-\s*chan\b|func\s*\()").is_match(result) {
-                return false;
+        if !directories.is_empty() {
+            for file in context.project_files {
+                if file.language == Language::Go
+                    && let Some(directory) = directories.get_mut(go_directory(&file.path))
+                {
+                    directory.files.entry(&file.path).or_insert(file);
+                }
             }
-            found = true;
         }
+        Self { directories }
     }
-    found
+
+    fn returns_non_error(&self, source: &Source<'_>, package: &str, name: &str) -> bool {
+        let directory = &self.directories[go_directory(&source.file.path)];
+        let packages = directory.packages.get_or_init(|| {
+            let mut packages = HashMap::<String, HashMap<String, bool>>::new();
+            for file in directory.files.values() {
+                let masked;
+                let code = if file.path == source.file.path {
+                    source.structural()
+                } else {
+                    masked = Source::new(file);
+                    masked.structural()
+                };
+                let Some(package) = re!(r"(?m)^package\s+(\w+)").captures(code) else {
+                    continue;
+                };
+                let functions = packages.entry(package[1].to_owned()).or_default();
+                for m in re!(r"(?m)^func\s+(\w+)\s*(?:\[[^\]]*\])?\s*\(").captures_iter(code) {
+                    let params_open = m.get(0).expect("match").end() - 1;
+                    // Every declaration must have a known non-error return type.
+                    let safe = go_non_error_result(code, params_open).unwrap_or(false);
+                    *functions.entry(m[1].to_owned()).or_insert(true) &= safe;
+                }
+            }
+            packages
+        });
+        packages
+            .get(package)
+            .and_then(|functions| functions.get(name))
+            .copied()
+            .unwrap_or(false)
+    }
+}
+
+fn go_non_error_result(code: &str, params_open: usize) -> Option<bool> {
+    let params_end = matching_delimiter(code, params_open)?;
+    let rest = code[params_end + 1..].trim_start();
+    let result = if rest.starts_with('(') {
+        let end = matching_delimiter(rest, 0)?;
+        let params = &rest[1..end];
+        let results = split_top_level(params, b',');
+        results.last()?.trim()
+    } else {
+        let (result, _) = rest.split_once('{')?;
+        result.trim()
+    };
+    let result = result
+        .split_once(char::is_whitespace)
+        .map_or(result, |(left, right)| {
+            if matches!(left, "map" | "chan" | "func") {
+                result
+            } else {
+                right.trim()
+            }
+        });
+    Some(re!(r"^(?:bool|string|byte|rune|(?:u?int)(?:8|16|32|64)?|uintptr|float(?:32|64)|complex(?:64|128))$|^(?:\[\d*\]|map\[|chan\b|<-\s*chan\b|func\s*\()").is_match(result))
 }
 
 fn closing(byte: u8) -> Option<u8> {
@@ -806,7 +862,12 @@ mod tests {
             jvm_security: false,
         };
         let mut findings = Vec::new();
-        run(&Source::new(&file), &context, &mut findings);
+        run(
+            &Source::new(&file),
+            &context,
+            &super::GoIndex::new(&context),
+            &mut findings,
+        );
         let mut actual: Vec<_> = findings
             .iter()
             .map(|d| {
@@ -843,6 +904,75 @@ func run() {
 }
 "#,
             &[("go-library-panic", 13), ("swallowed-exception", 11)],
+        );
+    }
+
+    #[test]
+    fn go_index_scopes_siblings_and_handles_shadowing_and_conflicting_results() {
+        let file = |path: &str, body: &str| SourceFile {
+            path: path.into(),
+            language: Language::Go,
+            text: body.into(),
+        };
+        let files = [
+            file(
+                "lib/use.go",
+                r#"package engine
+func run() {
+    a, _ := items()
+    items := read
+    b, _ := items()
+}
+func next() {
+    c, _ := items()
+    d, _ := conflict()
+    e, _ := unknown()
+    f, _ := read() //nolint:errcheck
+}
+func callback(items func() (int, error)) {
+    g, _ := items()
+}
+"#,
+            ),
+            file(
+                "lib/items.go",
+                "package engine\nfunc items() (int, bool) {}\nfunc conflict() (int, bool) {}",
+            ),
+            file(
+                "lib/other.go",
+                "package engine\nfunc conflict() (int, error) {}",
+            ),
+            file(
+                "lib/foreign.go",
+                "package foreign\nfunc items() (int, error) {}",
+            ),
+            file(
+                "other/items.go",
+                "package engine\nfunc items() (int, error) {}",
+            ),
+        ];
+        let project = tempfile::tempdir().unwrap();
+        let context = Context {
+            root: project.path(),
+            config: &Config::default(),
+            files: &files[..1],
+            test_files: &[],
+            project_files: &files,
+            candidates: &[],
+            project_candidates: &[],
+            full_scan: false,
+            jvm_security: false,
+        };
+        let mut out = Vec::new();
+        run(
+            &Source::new(&files[0]),
+            &context,
+            &super::GoIndex::new(&context),
+            &mut out,
+        );
+        assert_eq!(
+            out.iter().map(|d| d.line).collect::<Vec<_>>(),
+            [5, 9, 10, 14]
         );
     }
 

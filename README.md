@@ -89,7 +89,12 @@ python3 benchmarks/verify_fixture.py --native target/release/slopdetector
 python3 benchmarks/run.py
 ```
 
-7 Aralık 2026 tarihli [performans raporu](benchmarks/results/2026-12-07-final.md) ve
+15 Aralık 2026 tarihli [Rust performans raporu](benchmarks/results/2026-12-15-native.md)
+önceki Rust sürümüyle yapılan dokuz gerçek proje taramasını ve beş yapay stres
+testini ayrı gösterir. [Ham ölçümler](benchmarks/results/2026-12-15-native.json)
+her iki derlemenin sürelerini içerir.
+
+7 Aralık 2026 tarihli [TypeScript ve Rust karşılaştırması](benchmarks/results/2026-12-07-final.md) ve
 [JSON ölçüm kaydı](benchmarks/results/2026-12-07-final.json) beş GitHub projesini
 kapsar. Süreler, taramayı başlatan komuttan JSON raporunu üretip kapanana kadar
 ölçülür.

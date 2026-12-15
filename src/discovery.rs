@@ -491,7 +491,7 @@ fn enumerate(root: &Path) -> Result<Vec<String>> {
             .collect()
     };
     let mut paths = paths
-        .into_iter()
+        .into_par_iter()
         .filter(|path| {
             !path.rsplit_once('/').is_some_and(|(dirs, _)| {
                 dirs.split('/')

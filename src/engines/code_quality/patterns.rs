@@ -14,7 +14,6 @@ static METHOD_CALL: LazyLock<Regex> =
 static STRING: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r#""[^"]*"|'[^']*'|`[^`]*`"#).unwrap());
 static NUMBER: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\b\d+(?:\.\d+)?\b").unwrap());
-static SPACE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\s+").unwrap());
 static SVG: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
     r"</?(?:svg|path|polyline|line|circle|rect|g)\b|(?:xmlns|viewBox|stroke(?:-width|-linecap|-linejoin)?|fill|fill-opacity|d|points|x1|x2|y1|y2)=",
@@ -36,6 +35,9 @@ static IGNORE_FILE: LazyLock<Regex> = LazyLock::new(|| {
 });
 
 fn method(line: &str) -> Option<&str> {
+    if !line.trim_start().starts_with('.') {
+        return None;
+    }
     METHOD_CALL.captures(line)?.get(1).map(|name| name.as_str())
 }
 
@@ -51,8 +53,7 @@ pub(super) fn repeated_chains(file: &SourceFile, findings: &mut Vec<Diagnostic>)
         while end < lines.len() && method(lines[end]) == Some(name) {
             end += 1;
         }
-        let count = end - start;
-        if count >= 5 {
+        if end - start >= 5 {
             let normalized = |line: &str| {
                 STRING
                     .replace_all(line, "\"L\"")
@@ -60,31 +61,39 @@ pub(super) fn repeated_chains(file: &SourceFile, findings: &mut Vec<Diagnostic>)
                     .trim_end_matches(';')
                     .to_owned()
             };
-            let first = normalized(lines[start]);
-            if lines[start + 1..end]
-                .iter()
-                .all(|line| normalized(line) == first)
-            {
+            // Only a suffix reaching the end of the same-method run can match.
+            let last = normalized(lines[end - 1]);
+            let mut suffix = end - 1;
+            while suffix > start && normalized(lines[suffix - 1]) == last {
+                suffix -= 1;
+            }
+            let count = end - suffix;
+            if count >= 5 {
                 findings.push(finding(
                     &file.path,
                     "code-quality/repeated-chained-call",
-                    start + 1,
+                    suffix + 1,
                     format!("{count} consecutive `.{name}()` calls that differ only in string literals. Extract a data table + loop."),
                     format!("Move the per-call args into an array and call `.{name}()` in a `for` loop. Keeps the registration in one place and lets you document the table once."),
                     None,
                 ));
-                start = end;
-                continue;
             }
         }
-        start += 1;
+        start = end;
     }
 }
 
 fn normalize(line: &str) -> String {
     let strings = STRING.replace_all(line, "\"L\"");
     let numbers = NUMBER.replace_all(&strings, "0");
-    SPACE.replace_all(&numbers, " ").trim().to_owned()
+    let mut cleaned = String::with_capacity(numbers.len());
+    for word in numbers.split_whitespace() {
+        if !cleaned.is_empty() {
+            cleaned.push(' ');
+        }
+        cleaned.push_str(word);
+    }
+    cleaned
 }
 
 fn trivial(line: &str) -> bool {
@@ -98,7 +107,7 @@ fn trivial(line: &str) -> bool {
 fn suppressions(lines: &[&str]) -> Vec<bool> {
     let mut result = vec![false; lines.len()];
     for (index, line) in lines.iter().enumerate() {
-        if !NEXT_BLOCK.is_match(line) {
+        if !line.contains("duplicate-block") || !NEXT_BLOCK.is_match(line) {
             continue;
         }
         let mut depth = 0isize;
@@ -148,11 +157,14 @@ struct Duplicate {
 pub(super) fn duplicate_blocks(file: &SourceFile, findings: &mut Vec<Diagnostic>) {
     if file.path.ends_with(".d.ts")
         || SVG_PATH.is_match(&file.path)
-        || IGNORE_FILE.is_match(&file.text)
+        || (file.text.contains("ignore-file") && IGNORE_FILE.is_match(&file.text))
     {
         return;
     }
     let lines: Vec<_> = file.text.split('\n').collect();
+    if lines.len() < 2 * WINDOW {
+        return;
+    }
     let suppressed = suppressions(&lines);
     let mut interned = HashMap::<String, usize>::new();
     let mut normalized = Vec::with_capacity(lines.len());
@@ -161,7 +173,7 @@ pub(super) fn duplicate_blocks(file: &SourceFile, findings: &mut Vec<Diagnostic>
         let cleaned = normalize(line);
         flags.push(LineFlags {
             empty: line.trim().is_empty(),
-            svg: SVG.is_match(line),
+            svg: (line.contains('<') || line.contains('=')) && SVG.is_match(line),
             data: DATA.is_match(line),
             implementation: !trivial(line),
             meaningful: !matches!(cleaned.as_str(), "" | "{" | "}"),
@@ -239,6 +251,23 @@ mod tests {
         duplicate_blocks(&file, &mut findings);
         assert_eq!(findings.len(), 1);
         assert_eq!(findings[0].line, 14);
+    }
+
+    #[test]
+    fn only_a_matching_suffix_of_a_method_run_is_reported() {
+        let file = SourceFile {
+            path: "worker.ts".into(),
+            language: Language::TypeScript,
+            text: ".on('x', first)\n".repeat(6)
+                + ".on('y', middle)\n"
+                + &".on('z', last)\n".repeat(5)
+                + &".off('z', last)\n".repeat(4),
+        };
+        let mut findings = Vec::new();
+        repeated_chains(&file, &mut findings);
+        assert_eq!(findings.len(), 1);
+        assert_eq!(findings[0].line, 8);
+        assert!(findings[0].message.starts_with("5 consecutive"));
     }
 
     #[test]

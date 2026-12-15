@@ -154,6 +154,9 @@ fn unknown_directives(source: &Source<'_>, out: &mut Vec<Diagnostic>) {
         return;
     }
     for comment in &source.comments {
+        if !crate::scan::contains_ignore_marker(comment.raw) {
+            continue;
+        }
         for (index, line) in comment.raw.split('\n').enumerate() {
             let Some(directive) =
                 re!(r"\b(?:slopdetector|aislop)-ignore-([A-Za-z0-9_-]+)\b").captures(line)
@@ -216,9 +219,12 @@ fn dead_patterns(source: &Source<'_>, out: &mut Vec<Diagnostic>) {
                 false,
             );
         }
+        if trimmed.is_empty() {
+            continue;
+        }
         if brace
-            && re!(r"^(?:return|throw)\b").is_match(trimmed)
             && trimmed.ends_with(';')
+            && re!(r"^(?:return|throw)\b").is_match(trimmed)
             && !next.is_empty()
             && !starts_any(
                 next,
@@ -253,8 +259,9 @@ fn dead_patterns(source: &Source<'_>, out: &mut Vec<Diagnostic>) {
                 false,
             );
         }
-        if let Some(name) =
-            re!(r"\b(?:const|let|var|function|def|func|fn)\s+(\w+)").captures(trimmed)
+        if (!trimmed.is_ascii() || trimmed.bytes().any(|b| b.is_ascii_digit()))
+            && let Some(name) =
+                re!(r"\b(?:const|let|var|function|def|func|fn)\s+(\w+)").captures(trimmed)
             && (re!(r"(?i)(?:helper|util|handler|process|do|handle|execute|perform)_?\d+")
                 .is_match(&name[1])
                 || re!(r"(?:data|temp|result|value|item|obj|arr|str|num|val)\d+")
@@ -272,6 +279,7 @@ fn dead_patterns(source: &Source<'_>, out: &mut Vec<Diagnostic>) {
             );
         }
         if is_js(source.file.language)
+            && trimmed.contains('}')
             && re!(r"(?:function\s+\w+\s*\([^)]*\)|=>\s*)\s*\{\s*\}\s*;?\s*$").is_match(trimmed)
             && !starts_any(trimmed, &["interface", "type "])
             && !re!(r"^(?:export\s+)?(?:const|let|function)\s+noop\b|^(?:[\w$]+\.)+[\w$]+\s*=\s*(?:function\s*)?\([^)]*\)\s*(?:=>)?\s*\{\s*\}\s*;?$").is_match(trimmed)
@@ -309,6 +317,10 @@ fn guarded_exit(lines: &[&str], i: usize) -> bool {
 }
 
 fn thin_wrappers(source: &Source<'_>, out: &mut Vec<Diagnostic>) {
+    let code = source.structural();
+    if is_js(source.file.language) && !code.contains("function") && !code.contains("=>") {
+        return;
+    }
     let patterns = match source.file.language {
         Language::JavaScript | Language::TypeScript => vec![
             re!(
@@ -323,7 +335,6 @@ fn thin_wrappers(source: &Source<'_>, out: &mut Vec<Diagnostic>) {
         )],
         _ => return,
     };
-    let code = source.structural();
     for pattern in patterns {
         for m in pattern.captures_iter(code) {
             let text = m.get(0).expect("match");
@@ -393,7 +404,7 @@ fn js_patterns(source: &Source<'_>, out: &mut Vec<Diagnostic>) {
         .zip(source.structural().split('\n'))
         .enumerate()
     {
-        if !is_cli {
+        if !is_cli && code.contains("console.") {
             let console = re!(r"\bconsole\.(log|debug|info|trace|dir|table)\s*\(");
             let tagged = re!(r#"\bconsole\.(?:log|info)\s*\(\s*(?:`|["'])\s*\[[^\]\n]{1,48}\]"#)
                 .is_match(with_comments);
@@ -413,7 +424,7 @@ fn js_patterns(source: &Source<'_>, out: &mut Vec<Diagnostic>) {
                 );
             }
         }
-        if !is_ts {
+        if !is_ts || !code.contains("as") {
             continue;
         }
         if re!(r"\bas\s+any\b").is_match(code) {
@@ -650,7 +661,7 @@ fn hardcoded(source: &Source<'_>, out: &mut Vec<Diagnostic>) {
     let homebrew = source.file.language == Language::Ruby
         && re!(r#"(?m)^\s*(?:class\s+[A-Z][\w:]*\s*<\s*(?:::)?Formula\b|cask\s+["'][^"'\r\n]+["']\s+do\b)"#).is_match(source.code());
     for (i, line) in source.code().split('\n').enumerate() {
-        if line.trim().is_empty()
+        if !line.contains(['\'', '"', '`'])
             || re!(
                 r"(?i)\b(?:process\.env|import\.meta\.env|Deno\.env|os\.environ|getenv|env\s*\()"
             )
@@ -659,9 +670,11 @@ fn hardcoded(source: &Source<'_>, out: &mut Vec<Diagnostic>) {
             continue;
         }
 
-        let docs = re!(
-            r"(?i)\b(?:docs?|documentation|homepage|repository|bugs|license|readme|source|svgUrl|pageUrl|href|link|install)\b"
-        );
+        let docs = || {
+            re!(
+                r"(?i)\b(?:docs?|documentation|homepage|repository|bugs|license|readme|source|svgUrl|pageUrl|href|link|install)\b"
+            )
+        };
         for m in re!(r#"(["'`])(https?://[^"'`\s<>]+)["'`]"#).captures_iter(line) {
             let token = m.get(0).expect("match");
             if token.as_str().as_bytes().last() != m[1].as_bytes().first() {
@@ -699,7 +712,7 @@ fn hardcoded(source: &Source<'_>, out: &mut Vec<Diagnostic>) {
             let legal_path = re!(r"(?i)/(?:(?:legal/)?(?:privacy(?:-policy)?|terms(?:-of-(?:service|use))?|tos|cookies?(?:-policy)?|imprint|impressum|eula|legal))/?$").is_match(url);
             if environmental
                 || (has_context
-                    && !docs.is_match(line)
+                    && !docs().is_match(line)
                     && !legal_path
                     && !is_host(&host, SOCIAL_HOSTS))
             {
@@ -715,12 +728,17 @@ fn hardcoded(source: &Source<'_>, out: &mut Vec<Diagnostic>) {
                 );
             }
         }
-        if docs.is_match(line) ||
-            !re!(r"(?i)(?:^|[^A-Za-z0-9])(?:api[_-]?key|client[_-]?id|project[_-]?id|org(?:anization)?[_-]?id|workspace[_-]?id|tenant[_-]?id|price[_-]?id|product[_-]?id|customer[_-]?id|subscription[_-]?id|account[_-]?id|app[_-]?id|key|token|secret)(?:$|[^A-Za-z0-9])").is_match(line)
+        let mut ids = re!(r#"(["'])([A-Za-z][A-Za-z0-9_-]{15,})["']"#)
+            .captures_iter(line)
+            .peekable();
+        if ids.peek().is_none() || docs().is_match(line)
+            || !re!(
+                r"(?i)(?:^|[^A-Za-z0-9])(?:api[_-]?key|client[_-]?id|project[_-]?id|org(?:anization)?[_-]?id|workspace[_-]?id|tenant[_-]?id|price[_-]?id|product[_-]?id|customer[_-]?id|subscription[_-]?id|account[_-]?id|app[_-]?id|key|token|secret)(?:$|[^A-Za-z0-9])"
+            ).is_match(line)
         {
             continue;
         }
-        for m in re!(r#"(["'])([A-Za-z][A-Za-z0-9_-]{15,})["']"#).captures_iter(line) {
+        for m in ids {
             let whole = m.get(0).expect("match");
             if whole.as_str().as_bytes().last() != m[1].as_bytes().first()
                 || (line.as_bytes().get(whole.start().wrapping_sub(1)) == Some(&b'[')

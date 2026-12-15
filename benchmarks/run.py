@@ -30,6 +30,7 @@ PROFILES = {
 }
 PARALLEL_DOWNLOADS = 4
 CODE_GLOBS = {
+    "Go": "**/*.go",
     "Python": "**/*.py",
     "Rust": "**/*.rs",
 }

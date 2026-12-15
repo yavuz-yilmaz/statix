@@ -1,7 +1,9 @@
 import copy
+from dataclasses import replace
 from pathlib import Path
 import unittest
 
+from compare_native import comparable
 from run import Scan, compare, timing_eligibility, timing_summary
 
 
@@ -39,6 +41,29 @@ def scan_report(diagnostics, elapsed=10):
         elapsed_ms=elapsed,
         stderr="",
     )
+
+
+class NativeComparisonTest(unittest.TestCase):
+    def test_only_lint_order_and_time_can_vary(self):
+        a = dict(finding("a.js"), engine="lint")
+        b = dict(finding("b.js"), engine="lint")
+        c, d = finding("c.js"), finding("d.js")
+        reference = scan_report([a, b, c, d])
+        unchanged = copy.deepcopy(reference)
+        expected = comparable(reference)
+        self.assertEqual(expected, comparable(scan_report([b, a, c, d], elapsed=1)))
+        self.assertNotEqual(expected, comparable(scan_report([a, b, d, c])))
+        self.assertNotEqual(expected, comparable(scan_report([a, c, b, d])))
+        self.assertNotEqual(expected, comparable(scan_report([a, a, c, d])))
+        self.assertEqual(unchanged, reference)
+
+    def test_baseline_status_and_errors_are_checked(self):
+        result = scan_report([])
+        expected = comparable(result)
+        self.assertNotEqual(expected, comparable(replace(result, status=1)))
+        self.assertNotEqual(expected, comparable(replace(result, stderr="warning")))
+        result.report["baseline"] = {"stale": 1}
+        self.assertNotEqual(expected, comparable(result))
 
 
 class ComparisonTest(unittest.TestCase):

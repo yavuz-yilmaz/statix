@@ -3,7 +3,11 @@ use crate::model::{Diagnostic, Language, Severity};
 use super::{finding, is_non_production, lex::Source};
 
 pub(super) fn run(source: &Source<'_>, out: &mut Vec<Diagnostic>) {
-    if is_non_production(&source.file.path) {
+    if (!source.raw().contains('#')
+        && !source.raw().contains("//")
+        && !source.raw().contains("/**"))
+        || is_non_production(&source.file.path)
+    {
         return;
     }
     let raw: Vec<_> = source.raw().split('\n').collect();
@@ -104,6 +108,9 @@ fn trivial_comments(source: &Source<'_>, raw: &[&str], out: &mut Vec<Diagnostic>
             true,
         ));
     }
+    if findings.is_empty() {
+        return;
+    }
     let code_line_count = raw.iter().filter(|line| !line.trim().is_empty()).count();
     if findings.len() * 50 >= code_line_count {
         out.extend(findings);
@@ -126,7 +133,7 @@ struct Block<'a> {
 
 fn prefix(line: &str, language: Language) -> Option<&str> {
     let line = line.trim_start();
-    if crate::scan::contains_ignore_marker(line) {
+    if !line.starts_with(['/', '#']) || crate::scan::contains_ignore_marker(line) {
         return None;
     }
     match language {

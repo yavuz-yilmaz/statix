@@ -12,11 +12,48 @@ use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType, Span};
 use oxc_syntax::{operator::LogicalOperator, scope::ScopeFlags};
 
-use crate::model::{Diagnostic, Severity};
+use crate::model::{Diagnostic, Severity, SourceFile};
 
 use super::{contains_name, finding, is_non_production, lex::Source};
 
-pub(super) type ExportedTypes = BTreeMap<String, String>;
+#[derive(Default)]
+pub(super) struct ExportedTypes {
+    declarations: Vec<DeclarationSite>,
+}
+
+struct DeclarationSite {
+    signature: String,
+    name: String,
+    line: usize,
+    position: usize,
+}
+
+impl ExportedTypes {
+    // Resolve exports in file order, inserting duplicate warnings at the
+    // original AST visit positions even when files were parsed in parallel.
+    pub(super) fn append_findings<'a>(
+        self,
+        file: &'a SourceFile,
+        findings: Vec<Diagnostic>,
+        seen: &mut BTreeMap<String, &'a str>,
+        out: &mut Vec<Diagnostic>,
+    ) {
+        let mut findings = findings.into_iter();
+        let mut emitted = 0;
+        for site in self.declarations {
+            let previous = *seen.entry(site.signature).or_insert(&file.path);
+            if previous != file.path {
+                out.extend(findings.by_ref().take(site.position - emitted));
+                emitted = site.position;
+                let name = site.name;
+                out.push(finding(file, "duplicate-type-declaration", Severity::Warning, site.line, 0,
+                    format!("Exported type '{name}' duplicates an existing declaration"),
+                    format!("Reuse or import the existing type from {previous} instead of re-declaring the same shape in another file."), false));
+            }
+        }
+        out.extend(findings);
+    }
+}
 
 pub(super) fn run(source: &Source<'_>, exports: &mut ExportedTypes, out: &mut Vec<Diagnostic>) {
     if is_non_production(&source.file.path) {
@@ -128,7 +165,9 @@ impl Detector<'_, '_> {
     }
 
     fn line(&self, span: Span) -> usize {
-        self.source.location(span.start as usize).0
+        self.source
+            .starts
+            .partition_point(|&offset| offset <= span.start as usize)
     }
 
     fn warn(
@@ -156,16 +195,12 @@ impl Detector<'_, '_> {
             .split_whitespace()
             .collect::<Vec<_>>()
             .join(" ");
-        if let Some(previous) = self.exports.get(&signature) {
-            if previous != &self.source.file.path {
-                self.warn(span, "duplicate-type-declaration",
-                    format!("Exported type '{name}' duplicates an existing declaration"),
-                    format!("Reuse or import the existing type from {previous} instead of re-declaring the same shape in another file."));
-            }
-        } else {
-            self.exports
-                .insert(signature, self.source.file.path.clone());
-        }
+        self.exports.declarations.push(DeclarationSite {
+            signature,
+            name: name.to_owned(),
+            line: self.line(span),
+            position: self.out.len(),
+        });
     }
 
     fn context_signal(&self, span: Span) -> bool {
@@ -182,7 +217,7 @@ impl Detector<'_, '_> {
     }
 
     fn expression_fallback(&mut self, span: Span, expression: &Expression<'_>) {
-        if self.context_signal(span) && self.is_fallback(expression) {
+        if self.is_fallback(expression) && self.context_signal(span) {
             self.warn(span, "hidden-fallback",
                 "Fallback turns missing, failed, or impossible state into a safe-looking value",
                 "Handle the missing input explicitly: require the value, return a typed error, or name the conservative estimate so callers know it is not authoritative.");
@@ -487,18 +522,15 @@ mod tests {
             language: Language::TypeScript,
             text: "export type Foo<T = number> =\n  | T\n  | { fallback: T };\n".into(),
         };
-        let mut exports = ExportedTypes::default();
+        let files = [file("src/first.ts"), file("src/second.ts")];
         let mut findings = Vec::new();
-        run(
-            &Source::new(&file("src/first.ts")),
-            &mut exports,
-            &mut findings,
-        );
-        run(
-            &Source::new(&file("src/second.ts")),
-            &mut exports,
-            &mut findings,
-        );
+        let mut seen = Default::default();
+        for file in &files {
+            let mut exports = ExportedTypes::default();
+            let mut local = Vec::new();
+            run(&Source::new(file), &mut exports, &mut local);
+            exports.append_findings(file, local, &mut seen, &mut findings);
+        }
         assert_eq!(findings.len(), 1);
         assert_eq!(findings[0].line, 1);
         assert_eq!(findings[0].rule, "ai-slop/duplicate-type-declaration");

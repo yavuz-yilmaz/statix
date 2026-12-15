@@ -1,3 +1,5 @@
+use rayon::prelude::*;
+
 use crate::engines::Context;
 use crate::model::{Diagnostic, EngineName, EngineResult, Language, Severity, SourceFile};
 
@@ -18,33 +20,51 @@ mod lex;
 mod python;
 
 pub fn run(context: &Context<'_>) -> EngineResult {
+    let manifest = imports::ImportEnvironment::load(context);
+    let go_index = compiled::GoIndex::new(context);
+    let per_file: Vec<_> = context
+        .files
+        .par_iter()
+        .map(|file| {
+            let source = lex::Source::new(file);
+            let mut findings = Vec::new();
+            let mut exports = js_ast::ExportedTypes::default();
+            let mut imports = Vec::new();
+            general::run(&source, &mut findings);
+            match file.language {
+                Language::JavaScript | Language::TypeScript => {
+                    js_ast::run(&source, &mut exports, &mut findings);
+                }
+                Language::Python => python::run(&source, &mut findings),
+                _ => compiled::run(&source, context, &go_index, &mut findings),
+            }
+            imports::check_file(context, &manifest, &source, &mut imports);
+            (findings, exports, imports)
+        })
+        .collect();
     let mut findings = Vec::new();
-    let mut exported_types = js_ast::ExportedTypes::new();
-    for file in context.files {
-        let source = lex::Source::new(file);
-        general::run(&source, &mut findings);
-        if is_js(file.language) {
-            js_ast::run(&source, &mut exported_types, &mut findings);
-        }
-        match file.language {
-            Language::Python => python::run(&source, &mut findings),
-            Language::Go
-            | Language::Rust
-            | Language::Ruby
-            | Language::Java
-            | Language::Scala
-            | Language::CSharp
-            | Language::Cpp => compiled::run(&source, context, &mut findings),
-            _ => {}
-        }
+    let mut import_findings = Vec::new();
+    let mut seen = Default::default();
+    for (file, (local, exports, imports)) in context.files.iter().zip(per_file) {
+        exports.append_findings(file, local, &mut seen, &mut findings);
+        import_findings.extend(imports);
     }
-    for file in context.test_files {
-        general::test(&lex::Source::new(file), &mut findings);
-        if file.language == Language::Rust {
-            compiled::test_rust(&lex::Source::new(file), &mut findings);
-        }
-    }
-    imports::run(context, &mut findings);
+    let test_findings: Vec<_> = context
+        .test_files
+        .par_iter()
+        .flat_map_iter(|file| {
+            let source = lex::Source::new(file);
+            let mut local = Vec::new();
+            general::test(&source, &mut local);
+            if file.language == Language::Rust {
+                compiled::test_rust(&source, &mut local);
+            }
+            local
+        })
+        .collect();
+    findings.extend(test_findings);
+    findings.extend(import_findings);
+    imports::check_project(context, &mut findings);
     EngineResult::new(EngineName::AiSlop, findings)
 }
 

@@ -175,3 +175,57 @@ fn explain_scope_does_not_run_detectors_and_handles_filters() {
     assert_eq!(value["counts"]["production"], 1);
     assert!(value.get("diagnostics").is_none());
 }
+
+#[test]
+fn parallel_files_keep_export_warnings_and_imports_in_scan_order() {
+    let root = tempdir().unwrap();
+    write(&root.path().join(".slopdetector/config.yml"), SCAN_CONFIG);
+    write(
+        &root.path().join("a.ts"),
+        "export type Foo = number;\nexport interface Bar {}\n",
+    );
+    write(
+        &root.path().join("b.ts"),
+        concat!(
+            "import { unused } from './a';\n",
+            "function one(x: number) { return Number(x); }\n",
+            "export type Foo = number;\n",
+            "export interface Bar {}\n",
+            "function two(y: string) { return String(y); }\n",
+            "export type Foo = number;\n",
+        ),
+    );
+    write(&root.path().join("c.ts"), "export type Foo = number;\n");
+    write(&root.path().join("x.test.ts"), "expect(true).toBe(true);\n");
+    let output = invoke(root.path(), &["scan", "--json"]);
+    let report = parse(&output);
+    let diagnostics = report["diagnostics"].as_array().unwrap();
+    let actual: Vec<_> = diagnostics
+        .iter()
+        .map(|item| {
+            if item["rule"] == "ai-slop/duplicate-type-declaration" {
+                assert!(item["help"].as_str().unwrap().contains("a.ts"));
+            }
+            (
+                item["filePath"].as_str().unwrap(),
+                item["line"].as_u64().unwrap(),
+                item["rule"].as_str().unwrap(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        actual,
+        [
+            ("b.ts", 2, "ai-slop/thin-wrapper"),
+            ("b.ts", 5, "ai-slop/thin-wrapper"),
+            ("b.ts", 2, "ai-slop/redundant-type-coercion"),
+            ("b.ts", 3, "ai-slop/duplicate-type-declaration"),
+            ("b.ts", 4, "ai-slop/duplicate-type-declaration"),
+            ("b.ts", 5, "ai-slop/redundant-type-coercion"),
+            ("b.ts", 6, "ai-slop/duplicate-type-declaration"),
+            ("c.ts", 1, "ai-slop/duplicate-type-declaration"),
+            ("x.test.ts", 1, "ai-slop/tautological-test"),
+            ("b.ts", 1, "ai-slop/unused-import"),
+        ]
+    );
+}

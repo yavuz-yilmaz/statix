@@ -1,0 +1,445 @@
+{
+  "binariesSha256": {
+    "before": "e92f240f7cc95be91b701580f5439e7796f5e25353a9b87f179b380b4dd78ba3",
+    "after": "47a3edb28ca7e54030eb9307ac834ab102feea11de7f3e558121595e0bea759a"
+  },
+  "warmups": 2,
+  "runs": 7,
+  "rayonThreads": 4,
+  "cases": [
+    {
+      "case": "core/clsx",
+      "sourceSha256": "a4acffaa5bcb79b08188077afa423cc852d176b04bbbc3adab9749c5789043b0",
+      "files": 4,
+      "score": 100,
+      "diagnostics": 0,
+      "exitCode": 0,
+      "samplesMs": {
+        "before": [
+          19.997,
+          20.076,
+          20.795,
+          21.126,
+          19.717,
+          26.944,
+          26.605
+        ],
+        "after": [
+          16.343,
+          14.279,
+          17.126,
+          17.935,
+          15.565,
+          19.378,
+          20.311
+        ]
+      },
+      "beforeMedianMs": 20.795,
+      "afterMedianMs": 17.126,
+      "speedup": 1.214
+    },
+    {
+      "case": "core/ky",
+      "sourceSha256": "af1734c6cfb21388c6cf0f4cacd57fef0c414dec28dee47099a0e354f056a0d9",
+      "files": 20,
+      "score": 83,
+      "diagnostics": 10,
+      "exitCode": 0,
+      "samplesMs": {
+        "before": [
+          47.138,
+          41.199,
+          52.342,
+          47.874,
+          47.452,
+          44.499,
+          41.72
+        ],
+        "after": [
+          32.043,
+          30.731,
+          33.812,
+          30.156,
+          33.348,
+          30.183,
+          32.527
+        ]
+      },
+      "beforeMedianMs": 47.138,
+      "afterMedianMs": 32.043,
+      "speedup": 1.471
+    },
+    {
+      "case": "core/click",
+      "sourceSha256": "e5e85b71892b7e8d5b93b9e9b4cae4b57374328448eaf57ebb962e3563601384",
+      "files": 37,
+      "score": 57,
+      "diagnostics": 39,
+      "exitCode": 1,
+      "samplesMs": {
+        "before": [
+          77.227,
+          74.958,
+          75.48,
+          74.817,
+          75.527,
+          75.211,
+          74.973
+        ],
+        "after": [
+          52.875,
+          46.416,
+          53.682,
+          60.585,
+          48.637,
+          51.035,
+          48.545
+        ]
+      },
+      "beforeMedianMs": 75.211,
+      "afterMedianMs": 51.035,
+      "speedup": 1.474
+    },
+    {
+      "case": "core/ripgrep",
+      "sourceSha256": "d9533dfb325f50d40aae2e5b6afebb798e0f9d7305f0328f96ccc630346a8a73",
+      "files": 80,
+      "score": 65,
+      "diagnostics": 80,
+      "exitCode": 1,
+      "samplesMs": {
+        "before": [
+          95.474,
+          98.159,
+          104.453,
+          102.435,
+          107.326,
+          119.442,
+          121.67
+        ],
+        "after": [
+          61.707,
+          54.907,
+          51.338,
+          53.498,
+          63.603,
+          68.668,
+          62.15
+        ]
+      },
+      "beforeMedianMs": 104.453,
+      "afterMedianMs": 61.707,
+      "speedup": 1.693
+    },
+    {
+      "case": "core/undici",
+      "sourceSha256": "3aa9c4e7a791bb20df798bf193a27190a11ab19f9bb6782f350b7b67e301ddcd",
+      "files": 152,
+      "score": 77,
+      "diagnostics": 159,
+      "exitCode": 0,
+      "samplesMs": {
+        "before": [
+          285.729,
+          293.183,
+          287.797,
+          288.668,
+          302.512,
+          293.044,
+          300.293
+        ],
+        "after": [
+          121.475,
+          117.171,
+          129.7,
+          130.67,
+          132.354,
+          132.936,
+          166.628
+        ]
+      },
+      "beforeMedianMs": 293.044,
+      "afterMedianMs": 130.67,
+      "speedup": 2.243
+    },
+    {
+      "case": "extended/clsx",
+      "sourceSha256": "ee30a3a563b2664ae40af68ceca80f956e78f4d393d991155f31b7f7dcc949a7",
+      "files": 4,
+      "score": 74,
+      "diagnostics": 8,
+      "exitCode": 0,
+      "samplesMs": {
+        "before": [
+          64.367,
+          74.272,
+          75.448,
+          67.748,
+          73.876,
+          65.022,
+          77.093
+        ],
+        "after": [
+          66.091,
+          73.672,
+          64.808,
+          67.099,
+          66.235,
+          69.23,
+          64.894
+        ]
+      },
+      "beforeMedianMs": 73.876,
+      "afterMedianMs": 66.235,
+      "speedup": 1.115
+    },
+    {
+      "case": "extended/ky",
+      "sourceSha256": "ffb0261a789cf9e96c0cfe7817fac216c8093420afc46b4404320e804e16bbca",
+      "files": 20,
+      "score": 83,
+      "diagnostics": 10,
+      "exitCode": 0,
+      "samplesMs": {
+        "before": [
+          74.958,
+          83.468,
+          86.347,
+          84.713,
+          72.866,
+          99.725,
+          75.253
+        ],
+        "after": [
+          85.978,
+          74.128,
+          72.663,
+          73.652,
+          83.294,
+          73.59,
+          72.988
+        ]
+      },
+      "beforeMedianMs": 83.468,
+      "afterMedianMs": 73.652,
+      "speedup": 1.133
+    },
+    {
+      "case": "extended/click",
+      "sourceSha256": "ea1200507a72e94d9866a4a588006e276d8277bdd6d158115dda3593d1c37a4c",
+      "files": 37,
+      "score": 57,
+      "diagnostics": 39,
+      "exitCode": 1,
+      "samplesMs": {
+        "before": [
+          100.279,
+          99.989,
+          99.603,
+          98.209,
+          96.727,
+          109.156,
+          92.203
+        ],
+        "after": [
+          77.561,
+          74.042,
+          74.315,
+          80.227,
+          84.979,
+          73.757,
+          75.301
+        ]
+      },
+      "beforeMedianMs": 99.603,
+      "afterMedianMs": 75.301,
+      "speedup": 1.323
+    },
+    {
+      "case": "extended/undici",
+      "sourceSha256": "af35d46cd503b6f64c6e6ae526ad5f039576f9976a59d75abdd75f7db649c392",
+      "files": 152,
+      "score": 73,
+      "diagnostics": 196,
+      "exitCode": 1,
+      "samplesMs": {
+        "before": [
+          319.586,
+          317.861,
+          318.181,
+          328.1,
+          300.575,
+          324.032,
+          332.627
+        ],
+        "after": [
+          156.593,
+          156.733,
+          172.14,
+          156.063,
+          163.125,
+          193.685,
+          204.383
+        ]
+      },
+      "beforeMedianMs": 319.586,
+      "afterMedianMs": 163.125,
+      "speedup": 1.959
+    },
+    {
+      "case": "stress/chain",
+      "sourceSha256": "ee84dd01831f3c465b335b9411ed5c50e523674f5622b5fbae87821467ccec96",
+      "files": 1,
+      "score": 87,
+      "diagnostics": 2,
+      "exitCode": 0,
+      "samplesMs": {
+        "before": [
+          3637.828,
+          3600.65,
+          3685.418,
+          3684.254,
+          3744.069,
+          3644.738,
+          3737.564
+        ],
+        "after": [
+          24.072,
+          17.805,
+          25.621,
+          27.475,
+          18.769,
+          26.205,
+          17.991
+        ]
+      },
+      "beforeMedianMs": 3684.254,
+      "afterMedianMs": 24.072,
+      "speedup": 153.051
+    },
+    {
+      "case": "stress/go",
+      "sourceSha256": "c428810dd6dcca5e33042c0e92615b4fa058d82388ac19e07a42412b750e0b72",
+      "files": 100,
+      "score": 100,
+      "diagnostics": 0,
+      "exitCode": 0,
+      "samplesMs": {
+        "before": [
+          1765.827,
+          1851.06,
+          1815.293,
+          1845.567,
+          1815.244,
+          1849.468,
+          1816.895
+        ],
+        "after": [
+          17.922,
+          19.28,
+          20.04,
+          17.602,
+          20.206,
+          20.017,
+          20.102
+        ]
+      },
+      "beforeMedianMs": 1816.895,
+      "afterMedianMs": 20.017,
+      "speedup": 90.768
+    },
+    {
+      "case": "stress/python",
+      "sourceSha256": "ddb7a8f7368354c4020f0521ea67f22761437eb79cda4b030fb0d2114b66da9b",
+      "files": 1,
+      "score": 36,
+      "diagnostics": 2500,
+      "exitCode": 1,
+      "samplesMs": {
+        "before": [
+          1895.5,
+          1809.512,
+          1832.524,
+          1846.485,
+          1815.548,
+          1822.541,
+          1806.384
+        ],
+        "after": [
+          40.931,
+          27.099,
+          26.489,
+          28.564,
+          26.461,
+          26.704,
+          26.949
+        ]
+      },
+      "beforeMedianMs": 1822.541,
+      "afterMedianMs": 26.949,
+      "speedup": 67.629
+    },
+    {
+      "case": "stress/css",
+      "sourceSha256": "3da87e0850f98b32ff9e8360e285339b40a417eb034fc972250560e4332d367c",
+      "files": 1,
+      "score": 100,
+      "diagnostics": 0,
+      "exitCode": 0,
+      "samplesMs": {
+        "before": [
+          486.796,
+          483.407,
+          464.575,
+          468.94,
+          468.563,
+          479.782,
+          528.589
+        ],
+        "after": [
+          29.262,
+          32.596,
+          30.132,
+          28.803,
+          29.446,
+          27.071,
+          28.438
+        ]
+      },
+      "beforeMedianMs": 479.782,
+      "afterMedianMs": 29.262,
+      "speedup": 16.396
+    },
+    {
+      "case": "stress/baseline",
+      "sourceSha256": "c4a0e874e30506b778763cbfc5b088d383b31f6a4f6a3aea712960f146d04d98",
+      "files": 1,
+      "score": 94,
+      "diagnostics": 1,
+      "exitCode": 1,
+      "samplesMs": {
+        "before": [
+          2803.791,
+          2892.922,
+          2765.462,
+          2762.258,
+          2841.236,
+          2800.884,
+          2790.613
+        ],
+        "after": [
+          16.668,
+          17.115,
+          16.778,
+          16.195,
+          14.932,
+          16.106,
+          16.924
+        ]
+      },
+      "beforeMedianMs": 2800.884,
+      "afterMedianMs": 16.668,
+      "speedup": 168.04
+    }
+  ]
+}

@@ -4,12 +4,46 @@ Karşılaştırma ayrı süreçlerde aynı kaynak dosyalarını tarar, kalite pu
 raporunu üretir. Ölçüm, komutun başlatılmasından çıkışına kadar geçen duvar saati süresini
 kapsar. İndirme, derleme, ortam hazırlığı ve çıktıların karşılaştırılması ölçümün dışındadır.
 Her uygulama için varsayılan olarak iki ısınma ve yedi ölçüm alınır. Çalıştırma sırası
-dönüşümlüdür. Sonuçta medyan, minimum, maksimum ve ham ölçümler saklanır.
+dönüşümlüdür. Her iki karşılaştırma da medyanı ve ham ölçümleri kaydeder.
 
-[Son derlemenin sonuçları](results/2026-12-07-final.md) ve
-[örnek süreler ile ikili dosya özeti](results/2026-12-07-final.json) kaydedildi.
+## İki Rust sürümünü karşılaştırma
 
-## Çalıştırma
+[15 Aralık raporu](results/2026-12-15-native.md) ve
+[ham ölçümler](results/2026-12-15-native.json) önceki Rust sürümüyle aynı dosyaları
+tarayan yeni derlemenin sürelerini gösterir. Beş gerçek proje ve beş yapay stres
+örneği ayrı değerlendirilir.
+
+Depo kökünden her iki sürümü aynı Rust araç zinciriyle derleyin.
+
+```bash
+old=$(mktemp -d)
+git archive 974b3c1 | tar -x -C "$old"
+cargo build --manifest-path "$old/Cargo.toml" --locked --release --target-dir "$old/target"
+cargo build --locked --release
+python3 benchmarks/compare_native.py \
+  --before "$old/target/release/slopdetector" \
+  --profile core --profile extended --profile stress \
+  --output /tmp/native-results.json
+```
+
+Betik Python 3.12+ kullanır. Varsayılan profiller `core` ve `stress`.
+Yalnız `--profile stress` ile derlenmiş iki sürümü çevrimdışı ölçebilirsiniz.
+`core` ilk çalışmada sabit Git sürümlerini indirir. `extended` için aşağıdaki
+Node.js, pnpm ve Ruff ortamı da gerekir. `--after` ile yeni sürümün yolu,
+`--warmups` ve `--runs` ile tekrar sayıları seçilebilir.
+
+Her çalıştırmada çıkış kodu, standart hata çıktısı ve JSON raporu karşılaştırılır.
+Süre alanları atlanır. Oxlint aynı derlemede bile farklı dosya sıraları üretebildiği
+için yalnız `lint` bulguları kendi aralarında sıralanır. Yerleşik bulguların
+sırası, tüm bulguların içerikleri ve tekrar sayıları korunur. Fark varsa, gereken
+motorlardan biri çalışmazsa veya taranan dosyaların SHA-256 özeti değişirse
+betik hata vererek durur.
+
+## Orijinal aislop ve Rust sürümünü karşılaştırma
+
+[7 Aralık raporu](results/2026-12-07-final.md) ve
+[ham ölçümler](results/2026-12-07-final.json) orijinal TypeScript uygulamasıyla
+Rust sürümünü karşılaştırır.
 
 Python 3.12+, Node.js 22.18+, pnpm, Git ve Rust araç zinciri gerekir. Genişletilmiş
 profildeki Python taraması için `uv`, Ruff'ın sabit sürümünü yalıtılmış bir ortama kurar.
@@ -59,7 +93,8 @@ komutları çalıştırılmaz.
   bağımlılık denetimleri, Knip, telemetri, güncelleme sorguları ve geçmiş yazımı
   kapalıdır. Dış araçlar için ayrılan Rayon iş parçacığı sınırı sonuçta kaydedilir.
 
-**Eş davranış hız oranı** yalnızca çıkış kodu, tarama kapsamı, puan, özet, motor
+Orijinal aislop ile karşılaştırmada **eş davranış hız oranı** yalnızca çıkış
+kodu, tarama kapsamı, puan, özet, motor
 durumları ve bulgu listesi eşleştiğinde hesaplanır. Bulgu karşılaştırması göreli
 yol, motor, kural, önem, satır, sütun, mesaj, otomatik düzeltilebilirlik,
 bulgu sınıflandırması ve tekrar sayısını kapsar. İki uygulamanın tekrarlanan çıktıları

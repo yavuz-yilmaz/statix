@@ -3,8 +3,8 @@
 ## Rust uygulaması
 
 `cargo test --locked` kuralları, yapılandırmayı, kaynak kapsamını ve CLI
-iş akışlarını sınar. Standart koşuda 72 Rust testi, ayrı .NET koşusunda bir
-Rust testi, ayrıca altı Python benchmark testi ve iki Node adaptör testi geçti.
+iş akışlarını sınar. Standart koşuda 79 Rust testi, ayrı .NET koşusunda bir
+Rust testi, ayrıca sekiz Python ölçüm testi ve iki Node adaptör testi geçti.
 Karma test deposunda kaynak taraması, mimari kural, puan
 ve JSON çıktısı sabitlenmiş TypeScript sürümüyle tüm alanlarda karşılaştırılır.
 Yalnız süre ve sürüm alanları karşılaştırma dışında kalır.
@@ -20,8 +20,14 @@ temsil edilir. Expo ve pnpm testleri başarısız kontrolden sonra manifest veya
 
 `cargo clippy --locked --all-targets -- -D warnings` ve
 `cargo fmt --all -- --check` proje için statik doğrulamalardır.
-`cargo +1.88.0 check --locked` belirtilen en düşük Rust sürümünde derlemeyi
+`cargo +1.88.0 check --locked --all-targets` belirtilen en düşük Rust sürümünde derlemeyi
 kontrol eder.
+
+[İki Rust sürümünün karşılaştırması](results/2026-12-15-native.md) yerleşik
+bulguların sırasını da doğrular. Ek olarak karma bir Git deposunda tam tarama,
+`--changes --base HEAD` ve `--staged` için JSON ve SARIF raporları 1, 2, 4 ve
+8 Rayon iş parçacığıyla kontrol edildi. Süreler çıkarıldığında raporlar, çıkış
+kodları ve standart hata çıktıları `974b3c1` ile eşleşti.
 
 ## Karşılaştırılan ek senaryolar
 

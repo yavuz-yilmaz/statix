@@ -9,6 +9,7 @@ repository = "https://github.com/yavuz-yilmaz/slopdetector"
 readme = "README.md"
 
 [dependencies]
+aho-corasick = "1"
 anyhow = "1"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 clap = { version = "4.5", features = ["derive"] }

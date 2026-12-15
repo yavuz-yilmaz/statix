@@ -37,6 +37,16 @@ pub(super) fn run(source: &Source<'_>, out: &mut Vec<Diagnostic>) {
             .iter()
             .any(|line| re!(r#"^\s*if\s+__name__\s*==\s*["']__main__["']\s*:"#).is_match(line));
 
+    let dispatch = ladder_counts(
+        &raw,
+        re!(
+            r#"^([ \t]*)(?:if|elif)\s+([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)\s*==\s*["'][^"']+["']\s*:"#
+        ),
+    );
+    let isinstance = ladder_counts(
+        &code,
+        re!(r"^([ \t]*)(?:if|elif)\s+isinstance\s*\(\s*([A-Za-z_]\w*)\s*,\s*[^)]+\)\s*:"),
+    );
     let mut exit_indent = None;
     let mut dead_indent = None;
     for (i, line) in code.iter().enumerate() {
@@ -71,7 +81,9 @@ pub(super) fn run(source: &Source<'_>, out: &mut Vec<Diagnostic>) {
             }
         }
 
-        if let Some(exception) = re!(r"^[ \t]*except\b([^:\n]*):[ \t]*$").captures(line) {
+        if trimmed.starts_with("except")
+            && let Some(exception) = re!(r"^[ \t]*except\b([^:\n]*):[ \t]*$").captures(line)
+        {
             let handler = exception[1].trim();
             let next_line = raw.get(i + 1).map_or("", |line| line.trim());
             if !source.triple_quoted(i) {
@@ -136,7 +148,9 @@ pub(super) fn run(source: &Source<'_>, out: &mut Vec<Diagnostic>) {
             }
         }
 
-        if re!(r"^[ \t]*(?:async\s+)?def\s+\w+\s*\(").is_match(line) {
+        if (trimmed.starts_with("def") || trimmed.starts_with("async"))
+            && re!(r"^[ \t]*(?:async\s+)?def\s+\w+\s*\(").is_match(line)
+        {
             let start = source.starts[i];
             let rest = &source.structural()[start..];
             let signature = signature(rest);
@@ -158,6 +172,7 @@ pub(super) fn run(source: &Source<'_>, out: &mut Vec<Diagnostic>) {
         }
 
         if !allow_print
+            && trimmed.starts_with("print")
             && re!(r"^\s*print\s*\(").is_match(line)
             && !re!(r",\s*file\s*=\s*sys\.stderr\s*[,)]").is_match(line)
         {
@@ -169,7 +184,7 @@ pub(super) fn run(source: &Source<'_>, out: &mut Vec<Diagnostic>) {
                 "Use the project's logger (`logging.getLogger(__name__).info(...)`). If this file is genuinely a CLI entry point (typer/click/argparse), it's safe to ignore — but rename to `__main__.py` or move under `scripts/` so the rule skips it next time.",
             );
         }
-        if let Some(loop_match) = re!(r"^\s*for\s+([A-Za-z_]\w*)\s+in\s+range\s*\(\s*len\s*\(\s*([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)\s*\)\s*\)\s*:\s*$")
+        if trimmed.starts_with("for") && let Some(loop_match) = re!(r"^\s*for\s+([A-Za-z_]\w*)\s+in\s+range\s*\(\s*len\s*\(\s*([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)\s*\)\s*\)\s*:\s*$")
             .captures(line)
         {
             emit(
@@ -187,39 +202,26 @@ pub(super) fn run(source: &Source<'_>, out: &mut Vec<Diagnostic>) {
                 "Normalize the input at the boundary, use a typed object, or split the lookup into explicit steps. Empty-dict fallback chains are a common agent shortcut that becomes brittle as schemas evolve.",
             );
         }
-        let dispatch = re!(
-            r#"^([ \t]*)(?:if|elif)\s+([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)\s*==\s*["'][^"']+["']\s*:"#
-        );
-        let isinstance =
-            re!(r"^([ \t]*)(?:if|elif)\s+isinstance\s*\(\s*([A-Za-z_]\w*)\s*,\s*[^)]+\)\s*:");
-        if let Some(branch) = dispatch
-            .captures(raw[i])
-            .filter(|_| !source.triple_quoted(i))
-        {
-            let count = ladder_count(&raw, i, dispatch, &branch[2], &branch[1]);
+        if let Some((selector, count)) = dispatch[i].filter(|_| !source.triple_quoted(i)) {
             if count >= 4 {
                 emit(
                     out,
                     "python-repetitive-dispatch",
                     Severity::Warning,
-                    format!("{count} repeated branches dispatch on `{}`.", &branch[2]),
+                    format!("{count} repeated branches dispatch on `{selector}`."),
                     "Use a table, set membership, or handler map when branches share the same shape. SlopCodeBench highlights these selector ladders as code that keeps growing instead of absorbing new cases cleanly.",
                 );
             }
-        } else if let Some(branch) = isinstance.captures(line) {
-            let count = ladder_count(&code, i, isinstance, &branch[2], &branch[1]);
-            if count >= 4 {
-                emit(
-                    out,
-                    "python-isinstance-ladder",
-                    Severity::Warning,
-                    format!(
-                        "{count} repeated `isinstance({}, ...)` branches.",
-                        &branch[2]
-                    ),
-                    "Prefer a handler map, protocol, or normalized intermediate representation when each type branch has the same role. Repeated type ladders are one of the maintainability smells SCBench-style checks look for.",
-                );
-            }
+        } else if let Some((selector, count)) = isinstance[i]
+            && count >= 4
+        {
+            emit(
+                out,
+                "python-isinstance-ladder",
+                Severity::Warning,
+                format!("{count} repeated `isinstance({selector}, ...)` branches."),
+                "Prefer a handler map, protocol, or normalized intermediate representation when each type branch has the same role. Repeated type ladders are one of the maintainability smells SCBench-style checks look for.",
+            );
         }
     }
 }
@@ -285,29 +287,35 @@ fn print_only_body(lines: &[&str], start: usize, parent: usize) -> bool {
     saw_print
 }
 
-fn ladder_count(
-    lines: &[&str],
-    start: usize,
-    pattern: &regex::Regex,
-    selector: &str,
-    whitespace: &str,
-) -> usize {
-    let mut count = 1;
-    for line in &lines[start + 1..] {
+// A branch can only continue at the next significant line at its own
+// indentation or shallower. Count from the bottom to reuse every suffix.
+fn ladder_counts<'a>(lines: &[&'a str], pattern: &regex::Regex) -> Vec<Option<(&'a str, usize)>> {
+    let mut counts = vec![None; lines.len()];
+    let mut stack = Vec::<(usize, usize)>::new();
+    for (i, &line) in lines.iter().enumerate().rev() {
         let trimmed = line.trim();
-        if trimmed.is_empty() || trimmed.starts_with('#') {
+        if trimmed.is_empty() || trimmed.starts_with('#') || trimmed.starts_with("else") {
             continue;
         }
-        if pattern
-            .captures(line)
-            .is_some_and(|captures| &captures[1] == whitespace && &captures[2] == selector)
-        {
-            count += 1;
-        } else if indent(line) <= whitespace.len() && !trimmed.starts_with("else") {
-            break;
+        let width = indent(line);
+        while stack.last().is_some_and(|&(depth, _)| depth > width) {
+            stack.pop();
         }
+        let next = stack.pop_if(|(depth, _)| *depth == width);
+        if (trimmed.starts_with("if") || trimmed.starts_with("elif"))
+            && let Some(branch) = pattern.captures(line)
+        {
+            let selector = branch.get(2).expect("selector").as_str();
+            let following = next
+                .filter(|&(_, j)| lines[j][..width] == line[..width])
+                .and_then(|(_, j)| counts[j])
+                .filter(|&(name, _)| name == selector)
+                .map_or(0, |(_, count)| count);
+            counts[i] = Some((selector, following + 1));
+        }
+        stack.push((width, i));
     }
-    count
+    counts
 }
 
 fn silent_recovery(raw: &[&str], code: &[&str], at: usize, width: usize, handler: &str) -> bool {
@@ -432,6 +440,35 @@ mod tests {
                 ("ai-slop/python-print-debug", 12),
             ]
         );
+    }
+
+    #[test]
+    fn ladder_counts_respect_indentation_selectors_and_ignored_lines() {
+        let file = SourceFile {
+            path: "dispatch.py".into(),
+            language: Language::Python,
+            text: r#"if x == 'a':
+    if x == 'nested': pass
+elif x == 'b': pass
+# ignored
+elif x == 'c': pass
+elif x == 'd': pass
+elif x == 'e': pass
+elif y == 'f': pass
+elif x == 'g': pass
+if isinstance(y, str): pass
+elif isinstance(y, int): pass
+elif isinstance(y, float): pass
+elif isinstance(y, list): pass
+"#
+            .into(),
+        };
+        let mut out = Vec::new();
+        run(&Source::new(&file), &mut out);
+        assert_eq!(out.iter().map(|d| d.line).collect::<Vec<_>>(), [1, 3, 10]);
+        assert!(out[0].message.starts_with("5 repeated"));
+        assert!(out[1].message.starts_with("4 repeated"));
+        assert_eq!(out[2].rule, "ai-slop/python-isinstance-ladder");
     }
 
     #[test]
