@@ -964,7 +964,7 @@
     "ai-slop/unsafe-type-assertion": "Type assertion bypasses useful checking.",
     "ai-slop/double-type-assertion": "Value is cast through unknown/any to force a type.",
     "ai-slop/ts-directive": "TypeScript error is suppressed with a directive.",
-    "ai-slop/unknown-directive": "An aislop-ignore comment uses a scope aislop does not recognise, so it suppresses nothing.",
+    "ai-slop/unknown-directive": "An ignore comment uses an unrecognized scope and suppresses nothing.",
     "ai-slop/narrative-comment": "Comment narrates implementation instead of adding context.",
     "ai-slop/duplicate-import": "Same module is imported more than once.",
     "ai-slop/duplicate-requirement": "Identical dependency entry appears twice in one file.",

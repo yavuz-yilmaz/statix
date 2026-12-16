@@ -13,7 +13,7 @@ use slopdetector::scan::{self, Options};
 #[derive(Parser)]
 #[command(
     version,
-    about = "Scan and repair project code quality",
+    about = env!("CARGO_PKG_DESCRIPTION"),
     disable_help_subcommand = true
 )]
 struct Cli {
@@ -69,7 +69,9 @@ enum Command {
         #[arg(long, short, default_value_t = 20)]
         limit: usize,
     },
-    /// Print the score badge for the project's GitHub origin
+    /// Print a project score badge
+    ///
+    /// The badge is provided by the external Aislop service.
     Badge {
         #[arg(default_value = ".")]
         directory: PathBuf,
@@ -173,6 +175,7 @@ struct ScanArgs {
     jvm_security: bool,
     #[arg(long, value_enum)]
     ruff: Option<RuffMode>,
+    /// Include an external score badge in terminal output
     #[arg(long)]
     share: bool,
 }

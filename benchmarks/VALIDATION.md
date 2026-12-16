@@ -1,12 +1,12 @@
 # Doğrulama kapsamı
 
-## Rust uygulaması
+## slopdetector
 
 `cargo test --locked` kuralları, yapılandırmayı, kaynak kapsamını ve CLI
 iş akışlarını sınar. Standart koşuda 79 Rust testi, ayrı .NET koşusunda bir
 Rust testi, ayrıca sekiz Python ölçüm testi ve iki Node adaptör testi geçti.
 Karma test deposunda kaynak taraması, mimari kural, puan
-ve JSON çıktısı sabitlenmiş TypeScript sürümüyle tüm alanlarda karşılaştırılır.
+ve JSON çıktısı sabitlenmiş Aislop sürümünün çıktısıyla karşılaştırılır.
 Yalnız süre ve sürüm alanları karşılaştırma dışında kalır.
 
 CLI testleri, değişiklik kapsamını, CI çıkış kodlarını, SARIF konumlarını,
@@ -23,7 +23,7 @@ temsil edilir. Expo ve pnpm testleri başarısız kontrolden sonra manifest veya
 `cargo +1.88.0 check --locked --all-targets` belirtilen en düşük Rust sürümünde derlemeyi
 kontrol eder.
 
-[İki Rust sürümünün karşılaştırması](results/2026-12-15-native.md) yerleşik
+[İki slopdetector derlemesinin karşılaştırması](results/2026-12-15-native.md) yerleşik
 bulguların sırasını da doğrular. Ek olarak karma bir Git deposunda tam tarama,
 `--changes --base HEAD` ve `--staged` için JSON ve SARIF raporları 1, 2, 4 ve
 8 Rayon iş parçacığıyla kontrol edildi. Süreler çıkarıldığında raporlar, çıkış
@@ -31,9 +31,8 @@ kodları ve standart hata çıktıları `974b3c1` ile eşleşti.
 
 ## Karşılaştırılan ek senaryolar
 
-- Sabitlenmiş orijinal aislop'un kendi paketi için Vitest 2.715 test geçirdi.
-  15 test atlandı. Bu sayılar TypeScript deposunun testlerine aittir.
-- Rust ve TypeScript çıktıları Go, Ruby, C/C++ ve PHP için gerçek Go 1.22.2,
+- Sabitlenmiş Aislop deposundaki 2.715 Vitest testi geçti ve 15 test atlandı.
+- slopdetector ve Aislop çıktıları Go, Ruby, C/C++ ve PHP için gerçek Go 1.22.2,
   golangci-lint 1.64.8, RuboCop 1.39.0, clang-format ve clang-tidy 18.1.3,
   cppcheck 2.13.0 ve PHP CS Fixer 3.87.2 ile hazırlanan örneklerde eşleşti.
 - İçe aktarılan JVM raporlarında dokuz senaryo eşleşti. Bozuk JSON örneğinde
@@ -50,7 +49,7 @@ kodları ve standart hata çıktıları `974b3c1` ile eşleşti.
 - JetBrains ReSharper CLT 2026.3.1 ile C# incelemesinde `CheckNamespace` ve
   `NotAccessedVariable.Compiler` tanıları ve 85/100 puanı eşleşti.
 - Scalafmt 3.11.5 ile Scala örneğinin biçimlendirme bulgusu ve 95/100 puanı
-  eşleşti. Rust sürümünün uyguladığı düzenleme `scalafmt --test` kontrolünü geçti.
+  eşleşti. slopdetector'ın uyguladığı düzenleme `scalafmt --test` kontrolünü geçti.
 - VS Code adaptörü TypeScript ile derlendi. Beş JS çatı adaptörünün komut
   aktarımı ve hata davranışı test edildi.
 - pre-commit manifesti `pre-commit validate-manifest` ile denetlendi.

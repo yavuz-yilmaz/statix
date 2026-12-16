@@ -14,7 +14,7 @@ jobs:
       - name: Install slopdetector
         shell: bash
         run: |
-          : "${SLOPDETECTOR_SOURCE:?Set the SLOPDETECTOR_SOURCE repository variable to the Git URL of the Rust port}"
+          : "${SLOPDETECTOR_SOURCE:?Set the SLOPDETECTOR_SOURCE repository variable to the slopdetector Git repository URL}"
           : "${SLOPDETECTOR_REVISION:?Set the SLOPDETECTOR_REVISION repository variable to the commit to install}"
           cargo install --locked --git "$SLOPDETECTOR_SOURCE" --rev "$SLOPDETECTOR_REVISION" slopdetector
       - run: slopdetector ci

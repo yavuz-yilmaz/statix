@@ -42,8 +42,8 @@ pub struct Catalogue {
 }
 
 pub static CATALOGUE: LazyLock<Catalogue> = LazyLock::new(|| {
-    serde_json::from_str(include_str!("../data/upstream-rules.json"))
-        .expect("pinned upstream rule catalogue must be valid JSON")
+    serde_json::from_str(include_str!("../data/rules.json"))
+        .expect("the slopdetector rule catalogue must be valid JSON")
 });
 
 pub fn impact(rule: &str) -> &'static RuleImpact {

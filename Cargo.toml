@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.88"
 license = "MIT"
-description = "Native Rust port of the aislop code quality scanner"
+description = "Static analysis, code quality scoring, and automated fixes for source code"
 repository = "https://github.com/yavuz-yilmaz/slopdetector"
 readme = "README.md"
 

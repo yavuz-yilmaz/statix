@@ -1,8 +1,10 @@
 # slopdetector
 
-[aislop](https://github.com/scanaislop/aislop)'un Rust portu. Kaynak dosyaları tarar,
-bulguları kurala ve satıra bağlar, kod kalitesini 0–100 arasında puanlar. Orijinal
-karşılaştırma sürümü `8b057f5a577a66e4a913ba572f22f723b5a8a784` (`0.24.0`).
+`slopdetector`, Rust ile geliştirilen bir statik analiz ve kod kalitesi aracıdır.
+Kaynak dosyalarında karmaşıklığı, AI üretimi kodda sık görülen sorunları, mimari
+kural ihlallerini ve güvenlik bulgularını saptar. Bulguları kural ve satır
+bilgisiyle raporlar, kod kalitesini 0–100 arasında puanlar ve desteklenen mekanik
+düzeltmeleri uygular. Tarama sonuçları CI kalite kapısında kullanılabilir.
 
 ## Kurulum ve kullanım
 
@@ -50,14 +52,24 @@ denetiminin kapsamı yüklü araçlara ve proje yapılandırmasına bağlıdır.
 `lint.ruff: project` proje için seçilen Ruff sürümünü gerektirir. Canlı JVM,
 C/C++, Go ve .NET kontrolleri için ilgili derleyici ve lint araçları ayrıca kurulur. Knip ve
 TypeScript derleyicisi gibi dış araçlar kendi çalışma zamanlarını kullanabilir.
+`slopdetector tools`, paketlenmiş Python denetimleri için harici `aislop-python`
+motorunu kurar.
 
 `slopdetector init` yapılandırmayı `.slopdetector/config.yml` dosyasına yazar.
 Dosya ve satır istisnaları için `.slopdetectorignore` ve `slopdetector-ignore` kullanılır.
-Mevcut `.aislop` yapılandırmaları, `.aislopignore` dosyaları ve `aislop-ignore` yorumları da desteklenir.
 Yalnızca yerleşik kalite taraması için [çekirdek profil](benchmarks/profiles/core.yml) kullanılabilir.
 Tarama ve sabit otomatik düzeltme kuralları model çağrısı yapmadan çalışır.
-Rust sürümü kullanım telemetrisi toplamaz. `update` bir GitHub Git uzak adresi
-olan Rust kaynak deposunda sürüm etiketlerini sorgular.
+`slopdetector` kullanım telemetrisi toplamaz. `update`, `slopdetector` kaynak
+deposunun GitHub uzak adresindeki sürüm etiketlerini sorgular.
+
+Eski yapılandırmalar için `.aislop` dizini, `.aislopignore` dosyası ve
+`aislop-ignore` yorumları da desteklenir.
+
+### Kurallar
+
+`slopdetector rules` yerleşik kuralları ve proje mimari kurallarını listeler.
+Bir kuralı kimliğiyle bulmak ve puan etkisini görmek için
+`slopdetector rules --search ai-slop/unused-import --json` çalıştırın.
 
 ### Düzeltme ve entegrasyon
 
@@ -74,8 +86,9 @@ olan Rust kaynak deposunda sürüm etiketlerini sorgular.
 - `hook install --claude --dry-run` asistan ayarlarına yapılacak eklemeleri gösterir.
   `slopdetector mcp` tarama ve düzeltme araçlarını MCP üzerinden sunar.
 - [VS Code eklentisi](editors/vscode/README.md) ve
-  [JS çatı adaptörleri](editors/frameworks/) kendi konak ortamlarından Rust ikili
-  dosyasını çağırır. [GitHub Action](action.yml) Rust sürümünü derleyip çalıştırır.
+  [JS çatı adaptörleri](editors/frameworks/) kendi konak ortamlarından
+  `slopdetector` komutunu çağırır. [GitHub Action](action.yml) `slopdetector`'ı
+  derler ve CI kalite kapısını çalıştırır.
 - [pre-commit kancası](.pre-commit-hooks.yaml) commit için seçilmiş dosyaları tarar.
 
 ## Doğrulama ve süre ölçümü
@@ -86,18 +99,12 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
 python3 -m unittest discover -s benchmarks -p 'test_*.py'
 python3 benchmarks/verify_fixture.py --native target/release/slopdetector
-python3 benchmarks/run.py
 ```
 
-15 Aralık 2026 tarihli [Rust performans raporu](benchmarks/results/2026-12-15-native.md)
-önceki Rust sürümüyle yapılan dokuz gerçek proje taramasını ve beş yapay stres
-testini ayrı gösterir. [Ham ölçümler](benchmarks/results/2026-12-15-native.json)
-her iki derlemenin sürelerini içerir.
-
-7 Aralık 2026 tarihli [TypeScript ve Rust karşılaştırması](benchmarks/results/2026-12-07-final.md) ve
-[JSON ölçüm kaydı](benchmarks/results/2026-12-07-final.json) beş GitHub projesini
-kapsar. Süreler, taramayı başlatan komuttan JSON raporunu üretip kapanana kadar
-ölçülür.
+15 Aralık 2026 tarihli [slopdetector performans raporu](benchmarks/results/2026-12-15-native.md)
+iki derlemeyi dokuz gerçek proje senaryosu ve beş yapay stres testi üzerinden
+karşılaştırır. [Ham ölçümler](benchmarks/results/2026-12-15-native.json) her iki
+derlemenin sürelerini içerir.
 
 [Ölçüm yöntemi](benchmarks/README.md) sabit commit'leri ve rapor eşitliği
 kontrollerini, [doğrulama kapsamı](benchmarks/VALIDATION.md) ise ek testleri
@@ -105,5 +112,7 @@ ve kontrol edilen harici araçları açıklar.
 
 ## Lisans
 
-[MIT](LICENSE). Orijinal aislop ve kural metaverisi Kenny Olawuwo ve katkıda
-bulunanlardan gelir.
+Proje MIT lisansıyla yayımlanır. [Lisans](LICENSE)
+
+Projede Kenny Olawuwo ve katkıda bulunanların Aislop projesinden alınan kaynaklar
+ve kural metaverisi kullanılır. [Aislop](https://github.com/scanaislop/aislop)

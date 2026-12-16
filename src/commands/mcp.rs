@@ -101,7 +101,7 @@ fn tool(root: &Path, name: &str, args: &Value) -> Result<Value> {
         return Ok(json!({
             "id": rule, "engine": rule.split_once('/').map_or("unknown", |(engine, _)| engine),
             "description": CATALOGUE.labels.get(rule), "scoreImpact": scoring::impact(rule),
-            "docs": format!("https://scanaislop.com/patterns#{}", rule.rsplit('/').next().unwrap_or(rule)),
+            "docs": concat!(env!("CARGO_PKG_REPOSITORY"), "#kurallar"),
         }));
     }
     let project = confined_path(root, args["path"].as_str())?;

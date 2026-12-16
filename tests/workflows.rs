@@ -96,6 +96,7 @@ fn mcp_lists_tools_scans_and_confines_project_paths() {
         json!({"jsonrpc":"2.0","id":2,"method":"tools/list"}),
         json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"slopdetector_scan","arguments":{}}}),
         json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"slopdetector_scan","arguments":{"path":".."}}}),
+        json!({"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"slopdetector_why","arguments":{"rule_id":"ai-slop/unsafe-type-assertion"}}}),
     ].into_iter().map(|message| format!("{message}\n")).collect::<String>();
     let output = run_input(root.path(), &["mcp"], &input);
     assert!(output.status.success());
@@ -126,6 +127,12 @@ fn mcp_lists_tools_scans_and_confines_project_paths() {
         "ai-slop/unsafe-type-assertion"
     );
     assert_eq!(result[3]["result"]["isError"], true);
+    let rule = &result[4]["result"]["structuredContent"];
+    assert_eq!(rule["id"], "ai-slop/unsafe-type-assertion");
+    assert_eq!(
+        rule["docs"],
+        "https://github.com/yavuz-yilmaz/slopdetector#kurallar"
+    );
 }
 
 #[test]
@@ -138,6 +145,7 @@ fn init_names_new_files_without_shadowing_existing_configuration() {
     let workflow =
         fs::read_to_string(root.path().join(".github/workflows/slopdetector.yml")).unwrap();
     assert!(workflow.contains("- run: slopdetector ci"));
+    assert!(workflow.contains("the slopdetector Git repository URL"));
 
     let legacy = tempfile::tempdir().unwrap();
     write(legacy.path(), ".aislop/config.yml", CORE);

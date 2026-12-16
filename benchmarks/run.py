@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reproduce the upstream/native scan, score and JSON-report comparison."""
+"""Compare scan times, scores and JSON reports from Aislop and slopdetector."""
 
 import argparse
 from collections import Counter
@@ -74,7 +74,7 @@ def ensure_original(source, work):
         command(["pnpm", "install", "--frozen-lockfile", "--ignore-scripts"], cwd=original)
         command(["pnpm", "build"], cwd=original)
     if output(["git", "-C", original, "rev-parse", "HEAD"]) != ORIGINAL_COMMIT:
-        raise ValueError(f"{original} is not the pinned upstream revision")
+        raise ValueError(f"{original} is not the pinned Aislop revision")
     if output(["git", "-C", original, "status", "--short", "--untracked-files=no"]):
         raise ValueError(f"{original} has tracked changes")
     return original
@@ -410,15 +410,15 @@ def report_markdown(report):
     machine = report["machine"]
     toolchain = report["toolchain"]
     lines = [
-        "# Tarama, puanlama ve JSON raporu karşılaştırması",
+        "# Aislop ve slopdetector tarama karşılaştırması",
         "",
-        f"Orijinal commit `{report['originalCommit'][:12]}`. "
+        f"Aislop commit'i `{report['originalCommit'][:12]}`. "
         f"Her uygulama için {report['warmups']} ısınma ve {report['runs']} ölçüm. "
         "Süreler milisaniye cinsinden medyan duvar saati süresidir.",
         f"Ortamdaki mantıksal işlemci sayısı {machine['cpuCount']}. "
         f"Rayon sınırı {machine['rayonThreads']}. Node.js `{toolchain['node']}`.",
         "",
-        "| Profil | Proje | Orijinal ms | Rust ms | Dosya | Puan | Bulgu | Eş davranış hız oranı |",
+        "| Profil | Proje | Aislop ms | slopdetector ms | Dosya | Puan | Bulgu | Eş davranış hız oranı |",
         "|---|---|---:|---:|---|---|---|---:|",
     ]
     for case in report["cases"]:
@@ -442,13 +442,13 @@ def report_markdown(report):
             fields = ", ".join(parity["differingFields"]) or "bulgular"
             notes.append(
                 f"- **{name}** alan farkı {fields}. Tam eşleşen {parity['matched']} bulgu, "
-                f"orijinale özgü {parity['upstreamOnly']}, Rust'a özgü {parity['rustOnly']} kayıt."
+                f"Aislop'a özgü {parity['upstreamOnly']}, slopdetector'a özgü {parity['rustOnly']} kayıt."
             )
-        for flavor in ("original", "rust"):
+        for flavor, label in (("original", "Aislop"), ("rust", "slopdetector")):
             result = case.get(flavor)
             if result and (not result["stable"] or result["problems"]):
                 notes.append(
-                    f"- **{name} / {flavor}** "
+                    f"- **{name} / {label}** "
                     + ("Tekrarlar farklı sonuç üretti. " if not result["stable"] else "")
                     + " ".join(result["problems"])
                 )
@@ -499,7 +499,7 @@ def main():
 
     binary = args.rust_bin.resolve()
     if not args.original_only and not binary.is_file():
-        raise RuntimeError(f"Missing Rust binary at {binary}. Run cargo build --release first.")
+        raise RuntimeError(f"Missing slopdetector binary at {binary}. Run cargo build --release first.")
     executables = {"original": [shutil.which("node"), str(original / "dist/cli.js")]}
     if not args.original_only:
         executables["rust"] = [str(binary)]

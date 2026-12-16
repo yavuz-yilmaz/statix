@@ -1,8 +1,8 @@
 # slopdetector for VS Code
 
-The extension runs the installed Rust CLI, displays its JSON findings in the
-editor, and shows the latest scan score on the status bar. It uses the project
-configuration and the same analyzers as `slopdetector scan`.
+The extension runs the installed `slopdetector` CLI, displays its JSON findings
+in the editor, and shows the latest scan score on the status bar. It uses the
+project configuration and the same analyzers as `slopdetector scan`.
 
 Install the CLI with `cargo install --path /path/to/slopdetector --locked`. The
 extension finds it on PATH or reads the user-level `slopdetector.path` setting.

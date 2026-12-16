@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the small mixed-language fixture against the pinned upstream report."""
+"""Verify the mixed-language fixture against the saved comparison report."""
 
 import argparse
 import json
@@ -26,8 +26,8 @@ def normalize(report):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--native", type=Path)
-    parser.add_argument("--upstream", type=Path, help="Path to the built upstream dist/cli.js")
+    parser.add_argument("--native", type=Path, help="Path to the slopdetector executable")
+    parser.add_argument("--upstream", type=Path, help="Path to the built Aislop dist/cli.js")
     parser.add_argument(
         "--print-normalized", action="store_true", help="Print normalized report for inspection"
     )
@@ -73,11 +73,11 @@ def main():
         differences.append("exitCode")
     if differences:
         print(
-            "Fixture differs from upstream for: " + ", ".join(sorted(differences)),
+            "Fixture differs from the saved report for: " + ", ".join(sorted(differences)),
             file=sys.stderr,
         )
         return 1
-    print(f"Fixture matches upstream: score {actual['score']}, {len(actual['diagnostics'])} findings")
+    print(f"Fixture matches the saved report: score {actual['score']}, {len(actual['diagnostics'])} findings")
     return 0
 
 

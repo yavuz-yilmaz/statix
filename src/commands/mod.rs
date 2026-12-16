@@ -343,7 +343,7 @@ pub fn badge(
     };
     let url = format!("https://scanaislop.com/{name}");
     let badge = format!("https://badges.scanaislop.com/score/{name}.svg");
-    let markdown = format!("[![slopdetector]({badge})]({url})");
+    let markdown = format!("[![Aislop score]({badge})]({url})");
     if machine {
         report::write_json(
             &json!({"repo":name,"url":url,"badgeUrl":badge,"markdown":markdown}),
@@ -378,19 +378,19 @@ pub fn update(directory: &Path, out: &mut impl Write) -> Result<i32> {
     use std::process::Stdio;
     writeln!(out, "Installed: {VERSION}")?;
     let root = directory.canonicalize()?;
-    let upstream = Command::new("git")
+    let origin = Command::new("git")
         .arg("-C")
         .arg(&root)
         .args(["remote", "get-url", "origin"])
         .output()?;
-    if !upstream.status.success() {
+    if !origin.status.success() {
         writeln!(
             out,
-            "Configure an origin in the Rust port's source checkout to check for updates."
+            "Configure an origin in the slopdetector source checkout to check for updates."
         )?;
         return Ok(0);
     }
-    let origin = String::from_utf8_lossy(&upstream.stdout);
+    let origin = String::from_utf8_lossy(&origin.stdout);
     ensure!(
         github_repo(origin.trim()).is_some(),
         "Update checking requires a GitHub origin"
@@ -403,7 +403,7 @@ pub fn update(directory: &Path, out: &mut impl Write) -> Result<i32> {
             .and_then(|package| package.get("name"))
             .and_then(toml::Value::as_str)
             == Some(env!("CARGO_PKG_NAME")),
-        "Choose the Rust port's source checkout"
+        "Choose the slopdetector source checkout"
     );
     let remote = Command::new("git")
         .arg("-C")

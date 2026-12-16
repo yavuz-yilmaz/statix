@@ -1,5 +1,5 @@
 name: slopdetector
-description: Run the native Rust code-quality scanner and CI gate.
+description: Run the slopdetector code quality gate in CI.
 inputs:
   directory:
     description: Workspace directory to scan.
