@@ -59,19 +59,19 @@ fn dispatch(root: &Path, method: &str, params: &Value) -> Result<Value> {
         "initialize" => Ok(json!({
             "protocolVersion": params["protocolVersion"].as_str().filter(|v| matches!(*v, "2024-11-05" | "2025-03-26" | "2025-06-18")).unwrap_or("2025-06-18"),
             "capabilities": {"tools": {}},
-            "serverInfo": {"name": "slopdetector", "version": VERSION}
+            "serverInfo": {"name": "statix", "version": VERSION}
         })),
         "ping" => Ok(json!({})),
         "tools/list" => {
             let path = json!({"type":"string","description":"Project directory relative to the server's working directory"});
             Ok(json!({"tools": [
-                {"name":"slopdetector_scan","description":"Scan code quality and show the top findings",
+                {"name":"statix_scan","description":"Scan code quality and show the top findings",
                  "inputSchema":{"type":"object","properties":{"path":path}}},
-                {"name":"slopdetector_fix","description":"Apply supported mechanical fixes in the requested project directory",
+                {"name":"statix_fix","description":"Apply supported mechanical fixes in the requested project directory",
                  "inputSchema":{"type":"object","properties":{"path":path,"force":{"type":"boolean"}}}},
-                {"name":"slopdetector_why","description":"Explain a diagnostic rule",
+                {"name":"statix_why","description":"Explain a diagnostic rule",
                  "inputSchema":{"type":"object","properties":{"rule_id":{"type":"string"}},"required":["rule_id"]}},
-                {"name":"slopdetector_baseline","description":"Read the stored hook baseline score for a project",
+                {"name":"statix_baseline","description":"Read the stored hook baseline score for a project",
                  "inputSchema":{"type":"object","properties":{"path":path}}}
             ]}))
         }
@@ -94,7 +94,8 @@ fn dispatch(root: &Path, method: &str, params: &Value) -> Result<Value> {
 
 fn tool(root: &Path, name: &str, args: &Value) -> Result<Value> {
     let action = name
-        .strip_prefix("slopdetector_")
+        .strip_prefix("statix_")
+        .or_else(|| name.strip_prefix("slopdetector_"))
         .or_else(|| name.strip_prefix("aislop_"));
     if action == Some("why") {
         let rule = args["rule_id"].as_str().context("rule_id is required")?;

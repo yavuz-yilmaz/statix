@@ -26,7 +26,7 @@ def normalize(report):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--native", type=Path, help="Path to the slopdetector executable")
+    parser.add_argument("--native", type=Path, help="Path to the statix executable")
     parser.add_argument("--upstream", type=Path, help="Path to the built Aislop dist/cli.js")
     parser.add_argument(
         "--print-normalized", action="store_true", help="Print normalized report for inspection"
@@ -41,7 +41,7 @@ def main():
         cwd=target,
         env=dict(
             os.environ,
-            SLOPDETECTOR_NO_HISTORY="1",
+            STATIX_NO_HISTORY="1",
             AISLOP_NO_TELEMETRY="1",
             AISLOP_NO_UPDATE_NOTIFIER="1",
             AISLOP_NO_HISTORY="1",

@@ -22,6 +22,7 @@ impl Tool {
     pub(crate) fn available(name: &str) -> Option<Self> {
         if name == "scalafmt"
             && let Some(classpath) = [
+                "STATIX_SCALAFMT_CLASSPATH",
                 "SLOPDETECTOR_SCALAFMT_CLASSPATH",
                 "AISLOP_SCALAFMT_CLASSPATH",
             ]
@@ -149,7 +150,7 @@ fn tools_base() -> Option<PathBuf> {
 pub(crate) fn managed_tools() -> Option<PathBuf> {
     Some(
         tools_base()?
-            .join("slopdetector/tools")
+            .join("statix/tools")
             .join(crate::report::VERSION),
     )
 }
@@ -157,15 +158,22 @@ pub(crate) fn managed_tools() -> Option<PathBuf> {
 fn managed_tool_dirs() -> impl Iterator<Item = PathBuf> {
     managed_tools()
         .into_iter()
+        .chain(
+            tools_base().map(|base| base.join("slopdetector/tools").join(crate::report::VERSION)),
+        )
         .chain(tools_base().map(|base| base.join("aisloprust/tools").join(crate::report::VERSION)))
 }
 
 fn custom_tool_dirs() -> impl Iterator<Item = PathBuf> {
-    ["SLOPDETECTOR_TOOL_DIR", "AISLOPRUST_TOOL_DIR"]
-        .into_iter()
-        .filter_map(std::env::var_os)
-        .map(PathBuf::from)
-        .filter(|directory| directory.is_absolute())
+    [
+        "STATIX_TOOL_DIR",
+        "SLOPDETECTOR_TOOL_DIR",
+        "AISLOPRUST_TOOL_DIR",
+    ]
+    .into_iter()
+    .filter_map(std::env::var_os)
+    .map(PathBuf::from)
+    .filter(|directory| directory.is_absolute())
 }
 
 pub(crate) fn find_executable(name: &str) -> Option<PathBuf> {

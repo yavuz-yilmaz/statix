@@ -15,10 +15,10 @@ fn write(path: &Path, text: &str) {
 }
 
 fn invoke(root: &Path, args: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_slopdetector"))
+    Command::new(env!("CARGO_BIN_EXE_statix"))
         .args(args)
         .current_dir(root)
-        .env("SLOPDETECTOR_NO_HISTORY", "1")
+        .env("STATIX_NO_HISTORY", "1")
         .env("AISLOP_NO_TELEMETRY", "1")
         .env("AISLOP_NO_UPDATE_NOTIFIER", "1")
         .env("NO_COLOR", "1")
@@ -112,7 +112,7 @@ fn golden_mixed_project_matches_upstream_scan_report() {
 #[test]
 fn unsupported_source_withholds_a_project_score() {
     let root = tempdir().unwrap();
-    write(&root.path().join(".slopdetector/config.yml"), SCAN_CONFIG);
+    write(&root.path().join(".statix/config.yml"), SCAN_CONFIG);
     write(&root.path().join("App.swift"), "let number = 3\n");
 
     let output = invoke(root.path(), &["scan", "--json"]);
@@ -128,7 +128,7 @@ fn unsupported_source_withholds_a_project_score() {
 fn ci_reports_failing_score_then_passes_after_warning_is_removed() {
     let root = tempdir().unwrap();
     write(
-        &root.path().join(".slopdetector/config.yml"),
+        &root.path().join(".statix/config.yml"),
         &format!("{SCAN_CONFIG}\nci:\n  failBelow: 100\n"),
     );
     let code = root.path().join("code.ts");
@@ -160,7 +160,7 @@ fn ci_reports_failing_score_then_passes_after_warning_is_removed() {
 #[test]
 fn explain_scope_does_not_run_detectors_and_handles_filters() {
     let root = tempdir().unwrap();
-    write(&root.path().join(".slopdetector/config.yml"), SCAN_CONFIG);
+    write(&root.path().join(".statix/config.yml"), SCAN_CONFIG);
     write(&root.path().join("src/a.ts"), "export const test = true;\n");
     write(&root.path().join("src/ignore.py"), "assert True\n");
     write(&root.path().join("src/view.kt"), "val test = true\n");
@@ -179,7 +179,7 @@ fn explain_scope_does_not_run_detectors_and_handles_filters() {
 #[test]
 fn parallel_files_keep_export_warnings_and_imports_in_scan_order() {
     let root = tempdir().unwrap();
-    write(&root.path().join(".slopdetector/config.yml"), SCAN_CONFIG);
+    write(&root.path().join(".statix/config.yml"), SCAN_CONFIG);
     write(
         &root.path().join("a.ts"),
         "export type Foo = number;\nexport interface Bar {}\n",

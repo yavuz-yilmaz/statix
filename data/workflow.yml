@@ -1,4 +1,4 @@
-name: slopdetector
+name: statix
 on:
   push:
   pull_request:
@@ -7,14 +7,14 @@ jobs:
   quality:
     runs-on: ubuntu-latest
     env:
-      SLOPDETECTOR_SOURCE: ${{ vars.SLOPDETECTOR_SOURCE }}
-      SLOPDETECTOR_REVISION: ${{ vars.SLOPDETECTOR_REVISION }}
+      STATIX_SOURCE: ${{ vars.STATIX_SOURCE }}
+      STATIX_REVISION: ${{ vars.STATIX_REVISION }}
     steps:
       - uses: actions/checkout@v4
-      - name: Install slopdetector
+      - name: Install statix
         shell: bash
         run: |
-          : "${SLOPDETECTOR_SOURCE:?Set the SLOPDETECTOR_SOURCE repository variable to the slopdetector Git repository URL}"
-          : "${SLOPDETECTOR_REVISION:?Set the SLOPDETECTOR_REVISION repository variable to the commit to install}"
-          cargo install --locked --git "$SLOPDETECTOR_SOURCE" --rev "$SLOPDETECTOR_REVISION" slopdetector
-      - run: slopdetector ci
+          : "${STATIX_SOURCE:?Set the STATIX_SOURCE repository variable to the statix Git repository URL}"
+          : "${STATIX_REVISION:?Set the STATIX_REVISION repository variable to the commit to install}"
+          cargo install --locked --git "$STATIX_SOURCE" --rev "$STATIX_REVISION" statix
+      - run: statix ci

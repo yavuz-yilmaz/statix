@@ -1,9 +1,9 @@
 import {
-	type SlopdetectorAdapterOptions,
-	type SlopdetectorRunResult,
-	createSlopdetectorCiWorkflow,
-	createSlopdetectorPackageScripts,
-	maybeRunSlopdetector,
+	type StatixAdapterOptions,
+	type StatixRunResult,
+	createStatixCiWorkflow,
+	createStatixPackageScripts,
+	maybeRunStatix,
 } from "./core.js";
 
 type NuxtHookName = "build:before" | "nitro:build:before";
@@ -15,7 +15,7 @@ export interface NuxtLike {
 	};
 }
 
-export interface SlopdetectorNuxtOptions extends SlopdetectorAdapterOptions {
+export interface StatixNuxtOptions extends StatixAdapterOptions {
 	runOnBuild?: boolean;
 	hook?: NuxtHookName;
 }
@@ -25,40 +25,40 @@ export interface NuxtModuleLike {
 		name: string;
 		configKey: string;
 	};
-	defaults: SlopdetectorNuxtOptions;
-	setup: (options: SlopdetectorNuxtOptions, nuxt: NuxtLike) => void | Promise<void>;
+	defaults: StatixNuxtOptions;
+	setup: (options: StatixNuxtOptions, nuxt: NuxtLike) => void | Promise<void>;
 }
 
-const DEFAULTS: SlopdetectorNuxtOptions = {
+const DEFAULTS: StatixNuxtOptions = {
 	command: "ci",
 	enabled: false,
 	failOnError: true,
 	hook: "build:before",
 };
 
-export const createNuxtSlopdetectorScripts = (): Record<string, string> =>
-	createSlopdetectorPackageScripts("nuxt");
+export const createNuxtStatixScripts = (): Record<string, string> =>
+	createStatixPackageScripts("nuxt");
 
-export const createNuxtSlopdetectorWorkflow = (): string => createSlopdetectorCiWorkflow();
+export const createNuxtStatixWorkflow = (): string => createStatixCiWorkflow();
 
-export const runNuxtSlopdetector = async (options: SlopdetectorNuxtOptions = {}): Promise<SlopdetectorRunResult> =>
-	maybeRunSlopdetector("nuxt", {
+export const runNuxtStatix = async (options: StatixNuxtOptions = {}): Promise<StatixRunResult> =>
+	maybeRunStatix("nuxt", {
 		...options,
 		enabled: options.enabled ?? options.runOnBuild ?? false,
 	});
 
-export const createSlopdetectorNuxtModule = (defaults: SlopdetectorNuxtOptions = {}): NuxtModuleLike => ({
+export const createStatixNuxtModule = (defaults: StatixNuxtOptions = {}): NuxtModuleLike => ({
 	meta: {
-		name: "slopdetector/nuxt",
-		configKey: "slopdetector",
+		name: "statix/nuxt",
+		configKey: "statix",
 	},
 	defaults: { ...DEFAULTS, ...defaults },
 	setup(options, nuxt) {
 		const merged = { ...DEFAULTS, ...defaults, ...options };
 		nuxt.hook?.(merged.hook ?? "build:before", async () => {
-			await runNuxtSlopdetector(merged);
+			await runNuxtStatix(merged);
 		});
 	},
 });
 
-export default createSlopdetectorNuxtModule();
+export default createStatixNuxtModule();

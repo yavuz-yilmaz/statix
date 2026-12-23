@@ -1,5 +1,5 @@
-name: slopdetector
-description: Run the slopdetector code quality gate in CI.
+name: statix
+description: Run the statix code quality gate in CI.
 inputs:
   directory:
     description: Workspace directory to scan.
@@ -13,19 +13,19 @@ runs:
     - name: Build and run the scanner
       shell: bash
       env:
-        SLOPDETECTOR_SCAN_DIRECTORY: ${{ inputs.directory }}
-        SLOPDETECTOR_REPORT_FORMAT: ${{ inputs.format }}
+        STATIX_SCAN_DIRECTORY: ${{ inputs.directory }}
+        STATIX_REPORT_FORMAT: ${{ inputs.format }}
       run: |
-        scan_directory="$SLOPDETECTOR_SCAN_DIRECTORY"
+        scan_directory="$STATIX_SCAN_DIRECTORY"
         if [[ "$scan_directory" != /* ]]; then
           scan_directory="$GITHUB_WORKSPACE/$scan_directory"
         fi
-        case "$SLOPDETECTOR_REPORT_FORMAT" in
+        case "$STATIX_REPORT_FORMAT" in
           json) report_args=(--json) ;;
           sarif) report_args=(--sarif) ;;
           human) report_args=(--human) ;;
-          *) printf 'Invalid report format: %s\n' "$SLOPDETECTOR_REPORT_FORMAT" >&2; exit 2 ;;
+          *) printf 'Invalid report format: %s\n' "$STATIX_REPORT_FORMAT" >&2; exit 2 ;;
         esac
-        build_directory="$RUNNER_TEMP/slopdetector-target"
+        build_directory="$RUNNER_TEMP/statix-target"
         cargo build --locked --release --manifest-path "$GITHUB_ACTION_PATH/Cargo.toml" --target-dir "$build_directory"
-        "$build_directory/release/slopdetector" ci "$scan_directory" "${report_args[@]}"
+        "$build_directory/release/statix" ci "$scan_directory" "${report_args[@]}"

@@ -388,7 +388,7 @@ fn execute_session(
             let name = options
                 .branch
                 .clone()
-                .unwrap_or_else(|| format!("slopdetector/{}", session.id));
+                .unwrap_or_else(|| format!("statix/{}", session.id));
             git_ok(
                 &session.root,
                 &["worktree", "add", "-b", &name, path, "HEAD"],
@@ -474,7 +474,7 @@ fn execute_session(
         let msg = options
             .commit_message
             .as_deref()
-            .unwrap_or("Improve code quality with slopdetector");
+            .unwrap_or("Improve code quality with statix");
         git_ok(&worktree, &["add", "-A"])?;
         git_ok(&worktree, &["commit", "-m", msg])?;
         session.commit = Some(
@@ -492,7 +492,7 @@ fn execute_session(
                 "--title",
                 title,
                 "--body",
-                "Code quality fixes verified by slopdetector.",
+                "Code quality fixes verified by statix.",
             ]);
             if !options.ready {
                 command.arg("--draft");

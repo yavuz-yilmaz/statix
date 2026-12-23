@@ -115,7 +115,7 @@ def measure(target, language, profile, binaries, env, args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--before", type=Path, required=True)
-    parser.add_argument("--after", type=Path, default=run.ROOT / "target/release/slopdetector")
+    parser.add_argument("--after", type=Path, default=run.ROOT / "target/release/statix")
     parser.add_argument("--work-dir", type=Path, default=run.HERE / ".work")
     parser.add_argument("--profile", action="append", choices=["core", "extended", "stress"])
     parser.add_argument("--warmups", type=int, default=2)

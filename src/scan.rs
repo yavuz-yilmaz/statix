@@ -79,7 +79,7 @@ pub fn prepare(directory: &Path, options: Options) -> Result<Prepared> {
     {
         ensure!(
             engines::tools::ruff(&prepared.context()).is_some(),
-            "Python mode '{}' requires an available Ruff executable. Run slopdetector doctor.",
+            "Python mode '{}' requires an available Ruff executable. Run statix doctor.",
             prepared.config.lint.ruff
         );
     }
@@ -267,7 +267,7 @@ fn read_source(root: &Path, input: &str) -> Option<String> {
 }
 
 static SUPPRESS: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"^\s*(?://|/\*+|\#|<!--|\*)\s*(?:slopdetector|aislop)-ignore(?:-([A-Za-z][\w-]*))?([^\n]*)")
+    Regex::new(r"^\s*(?://|/\*+|\#|<!--|\*)\s*(?:statix|slopdetector|aislop)-ignore(?:-([A-Za-z][\w-]*))?([^\n]*)")
         .expect("constant directive regex")
 });
 
@@ -275,7 +275,9 @@ static RULE_TOKEN: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"[A-Za-z0-9@][\w@/.-]*").expect("constant rule token regex"));
 
 pub(crate) fn contains_ignore_marker(text: &str) -> bool {
-    text.contains("slopdetector-ignore") || text.contains("aislop-ignore")
+    text.contains("statix-ignore")
+        || text.contains("slopdetector-ignore")
+        || text.contains("aislop-ignore")
 }
 
 fn directive_start(line: &str) -> Option<regex::Captures<'_>> {
@@ -394,7 +396,7 @@ mod tests {
 
     #[test]
     fn honors_only_valid_comment_directives() {
-        let data = "s = 'https://x/slopdetector-ignore-file'\n# slopdetector-ignore-next-line ai-slop/r -- reviewed\nvalue = 1 # aislop-ignore-line\n# slopdetector-ignore-fiel\n";
+        let data = "s = 'https://x/statix-ignore-file'\n# statix-ignore-next-line ai-slop/r -- reviewed\nvalue = 1 # aislop-ignore-line\n# statix-ignore-fiel\n";
         let result = parse_directives(data);
         assert_eq!(
             result,

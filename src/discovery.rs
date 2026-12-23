@@ -333,7 +333,7 @@ fn role(path: &str, include: &GlobSet, ignore: &GlobSet, excludes: &GlobSet) -> 
         return Role::Excluded("include-filter");
     }
     if ignore.is_match(path) {
-        return Role::Excluded("slopdetectorignore");
+        return Role::Excluded("statixignore");
     }
     if excludes.is_match(path) {
         return Role::Excluded("user-exclude");
@@ -416,7 +416,7 @@ pub fn matcher(patterns: &[String], anywhere_dotfile: bool) -> GlobSet {
 
 pub fn ignore_matchers(root: &Path, excludes: &[String]) -> (GlobSet, GlobSet) {
     let mut ignored = Vec::new();
-    for name in [".slopdetectorignore", ".aislopignore"] {
+    for name in [".statixignore", ".slopdetectorignore", ".aislopignore"] {
         let path = root.join(name);
         if fs::symlink_metadata(&path).is_ok_and(|metadata| metadata.is_file())
             && let Ok(source) = fs::read_to_string(path)
@@ -681,7 +681,10 @@ pub const EXCLUSION_REASONS: &[(&str, &str)] = &[
     ("builtin-directory", "Built-in directory policy"),
     ("generated", "Generated files"),
     ("gitignore", ".gitignore"),
-    ("slopdetectorignore", ".slopdetectorignore / .aislopignore"),
+    (
+        "statixignore",
+        ".statixignore / .slopdetectorignore / .aislopignore",
+    ),
     ("user-exclude", "User exclude"),
     ("include-filter", "Include filtering"),
 ];

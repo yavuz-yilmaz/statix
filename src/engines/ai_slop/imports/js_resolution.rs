@@ -86,7 +86,7 @@ impl Resolver {
                     .flatten()
                     .filter_map(Value::as_str)
                     .any(|target| {
-                        bounded_target(root, &directory, &target.replace('*', "__slopdetector__"))
+                        bounded_target(root, &directory, &target.replace('*', "__statix__"))
                     });
                 if valid {
                     self.paths
@@ -376,7 +376,7 @@ fn valid_package_target(root: &Value, scope: &Path) -> bool {
         }
         match value {
             Value::String(value) if value.starts_with("./") => {
-                claimed |= bounded_target(scope, scope, &value.replace('*', "__slopdetector__"));
+                claimed |= bounded_target(scope, scope, &value.replace('*', "__statix__"));
             }
             Value::String(value) => {
                 let url = re!(r"(?i)^[a-z][a-z0-9+.-]*:").is_match(value);

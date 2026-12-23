@@ -12,7 +12,7 @@ use serde_json::json;
 use super::agent;
 use super::hooks::atomic;
 
-const TOKEN: &str = "SLOPDETECTOR_BACKGROUND_ID";
+const TOKEN: &str = "STATIX_BACKGROUND_ID";
 
 #[derive(Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]

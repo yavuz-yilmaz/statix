@@ -1,9 +1,9 @@
 import {
-	type SlopdetectorAdapterOptions,
-	type SlopdetectorRunResult,
-	createSlopdetectorCiWorkflow,
-	createSlopdetectorPackageScripts,
-	maybeRunSlopdetector,
+	type StatixAdapterOptions,
+	type StatixRunResult,
+	createStatixCiWorkflow,
+	createStatixPackageScripts,
+	maybeRunStatix,
 } from "./core.js";
 
 export interface ExpoConfigLike {
@@ -11,7 +11,7 @@ export interface ExpoConfigLike {
 	[name: string]: unknown;
 }
 
-export interface SlopdetectorExpoOptions extends SlopdetectorAdapterOptions {
+export interface StatixExpoOptions extends StatixAdapterOptions {
 	/**
 	 * Expo config plugins run while resolving app config. Keep scan execution out
 	 * of that path unless a host integration explicitly opts in.
@@ -19,26 +19,26 @@ export interface SlopdetectorExpoOptions extends SlopdetectorAdapterOptions {
 	runDuringConfig?: boolean;
 }
 
-export const createExpoSlopdetectorScripts = (): Record<string, string> =>
-	createSlopdetectorPackageScripts("expo");
+export const createExpoStatixScripts = (): Record<string, string> =>
+	createStatixPackageScripts("expo");
 
-export const createExpoSlopdetectorWorkflow = (): string => createSlopdetectorCiWorkflow();
+export const createExpoStatixWorkflow = (): string => createStatixCiWorkflow();
 
-export const runExpoSlopdetector = async (options: SlopdetectorExpoOptions = {}): Promise<SlopdetectorRunResult> =>
-	maybeRunSlopdetector("expo", {
+export const runExpoStatix = async (options: StatixExpoOptions = {}): Promise<StatixRunResult> =>
+	maybeRunStatix("expo", {
 		...options,
 		enabled: options.enabled ?? options.runDuringConfig ?? false,
 	});
 
-const withSlopdetectorExpo = <TConfig extends ExpoConfigLike>(
+const withStatixExpo = <TConfig extends ExpoConfigLike>(
 	config: TConfig,
-	_options: SlopdetectorExpoOptions = {},
+	_options: StatixExpoOptions = {},
 ): TConfig => {
 	const extra = {
 		...config.extra,
-		slopdetector: {
-			command: "slopdetector ci",
-			hook: "slopdetector hook install",
+		statix: {
+			command: "statix ci",
+			hook: "statix hook install",
 			enabled: true,
 		},
 	};
@@ -46,4 +46,4 @@ const withSlopdetectorExpo = <TConfig extends ExpoConfigLike>(
 	return { ...config, extra };
 };
 
-export default withSlopdetectorExpo;
+export default withStatixExpo;

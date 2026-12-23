@@ -18,13 +18,13 @@ fn write(root: &Path, path: &str, data: impl AsRef<[u8]>) {
 
 fn fixture() -> tempfile::TempDir {
     let root = tempfile::tempdir().unwrap();
-    write(root.path(), ".slopdetector/config.yml", CORE);
+    write(root.path(), ".statix/config.yml", CORE);
     write(root.path(), "sample.ts", ISSUE);
     root
 }
 
 fn cli(root: &Path) -> Command {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_slopdetector"));
+    let mut command = Command::new(env!("CARGO_BIN_EXE_statix"));
     command
         .current_dir(root)
         .env("CI", "true")
@@ -63,8 +63,8 @@ fn baseline_accepts_relocated_finding_and_prunes_after_a_fix() {
     let root = fixture();
     write(
         root.path(),
-        ".slopdetector/config.yml",
-        format!("{CORE}\nci:\n  baseline: .slopdetector/ci-baseline.json\n"),
+        ".statix/config.yml",
+        format!("{CORE}\nci:\n  baseline: .statix/ci-baseline.json\n"),
     );
     let exit = run(root.path(), &["baseline", "write"]);
     assert!(
@@ -81,10 +81,9 @@ fn baseline_accepts_relocated_finding_and_prunes_after_a_fix() {
     assert_eq!(report["diagnostics"][0]["line"], 3);
     write(root.path(), "sample.ts", CLEAN);
     assert!(run(root.path(), &["baseline", "prune"]).status.success());
-    let baseline: Value = serde_json::from_slice(
-        &fs::read(root.path().join(".slopdetector/ci-baseline.json")).unwrap(),
-    )
-    .unwrap();
+    let baseline: Value =
+        serde_json::from_slice(&fs::read(root.path().join(".statix/ci-baseline.json")).unwrap())
+            .unwrap();
     assert_eq!(baseline["entries"], json!([]));
 }
 
@@ -94,9 +93,9 @@ fn mcp_lists_tools_scans_and_confines_project_paths() {
     let input = [
         json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26"}}),
         json!({"jsonrpc":"2.0","id":2,"method":"tools/list"}),
-        json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"slopdetector_scan","arguments":{}}}),
-        json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"slopdetector_scan","arguments":{"path":".."}}}),
-        json!({"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"slopdetector_why","arguments":{"rule_id":"ai-slop/unsafe-type-assertion"}}}),
+        json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"statix_scan","arguments":{}}}),
+        json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"statix_scan","arguments":{"path":".."}}}),
+        json!({"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"statix_why","arguments":{"rule_id":"ai-slop/unsafe-type-assertion"}}}),
     ].into_iter().map(|message| format!("{message}\n")).collect::<String>();
     let output = run_input(root.path(), &["mcp"], &input);
     assert!(output.status.success());
@@ -106,7 +105,7 @@ fn mcp_lists_tools_scans_and_confines_project_paths() {
         .map(|line| serde_json::from_str::<Value>(line).unwrap())
         .collect::<Vec<_>>();
     assert_eq!(result[0]["result"]["protocolVersion"], "2025-03-26");
-    assert_eq!(result[0]["result"]["serverInfo"]["name"], "slopdetector");
+    assert_eq!(result[0]["result"]["serverInfo"]["name"], "statix");
     let names = result[1]["result"]["tools"]
         .as_array()
         .unwrap()
@@ -115,12 +114,7 @@ fn mcp_lists_tools_scans_and_confines_project_paths() {
         .collect::<Vec<_>>();
     assert_eq!(
         names,
-        [
-            "slopdetector_scan",
-            "slopdetector_fix",
-            "slopdetector_why",
-            "slopdetector_baseline",
-        ]
+        ["statix_scan", "statix_fix", "statix_why", "statix_baseline",]
     );
     assert_eq!(
         result[2]["result"]["structuredContent"]["findings"][0]["rule"],
@@ -140,16 +134,15 @@ fn init_names_new_files_without_shadowing_existing_configuration() {
     let root = tempfile::tempdir().unwrap();
     let output = run(root.path(), &["init", ".", "--ci"]);
     assert!(output.status.success());
-    assert!(root.path().join(".slopdetector/config.yml").is_file());
-    assert!(root.path().join(".slopdetector/rules.yml").is_file());
-    let workflow =
-        fs::read_to_string(root.path().join(".github/workflows/slopdetector.yml")).unwrap();
-    assert!(workflow.contains("- run: slopdetector ci"));
-    assert!(workflow.contains("the slopdetector Git repository URL"));
+    assert!(root.path().join(".statix/config.yml").is_file());
+    assert!(root.path().join(".statix/rules.yml").is_file());
+    let workflow = fs::read_to_string(root.path().join(".github/workflows/statix.yml")).unwrap();
+    assert!(workflow.contains("- run: statix ci"));
+    assert!(workflow.contains("the statix Git repository URL"));
 
     let legacy = tempfile::tempdir().unwrap();
     write(legacy.path(), ".aislop/config.yml", CORE);
-    write(legacy.path(), ".slopdetector/history.jsonl", "");
+    write(legacy.path(), ".statix/history.jsonl", "");
     let output = run(legacy.path(), &["init"]);
     assert!(output.status.success());
     assert_eq!(
@@ -157,7 +150,7 @@ fn init_names_new_files_without_shadowing_existing_configuration() {
         CORE
     );
     assert!(legacy.path().join(".aislop/rules.yml").is_file());
-    assert!(!legacy.path().join(".slopdetector/config.yml").exists());
+    assert!(!legacy.path().join(".statix/config.yml").exists());
 }
 
 #[test]
@@ -191,11 +184,11 @@ fn claude_hook_install_is_idempotent_and_preserves_a_user_hook() {
     assert_eq!(settings["hooks"]["Stop"].as_array().unwrap().len(), 1);
     assert_eq!(
         settings["hooks"]["PostToolUse"][1]["hooks"][0]["command"],
-        "slopdetector hook claude"
+        "statix hook claude"
     );
     let rules = fs::read_to_string(root.path().join(".claude/CLAUDE.md")).unwrap();
     assert!(rules.starts_with("# User rules\n"));
-    assert!(rules.contains("`slopdetector scan --changes`"));
+    assert!(rules.contains("`statix scan --changes`"));
     assert!(!rules.contains("aisloprust"));
     let response = run_input(
         root.path(),
@@ -392,4 +385,17 @@ fn scope_explanation_keeps_gitignore_and_dependency_directories_separate() {
         .find(|group| group["reason"] == "gitignore")
         .unwrap();
     assert_eq!(ignored["examples"], json!(["tmp.py"]));
+}
+
+#[test]
+fn statix_reads_legacy_config_and_ignore_file() {
+    let root = tempfile::tempdir().unwrap();
+    write(root.path(), ".slopdetector/config.yml", CORE);
+    write(root.path(), ".slopdetectorignore", "ignored.ts\n");
+    write(root.path(), "ignored.ts", ISSUE);
+    write(root.path(), "sample.ts", ISSUE);
+    let report = json_output(&run(root.path(), &["scan", "--json"]));
+    assert_eq!(report["coverage"]["supportedFiles"], 1);
+    assert_eq!(report["engines"].as_object().unwrap().len(), 2);
+    assert_eq!(report["diagnostics"][0]["filePath"], "sample.ts");
 }

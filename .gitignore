@@ -1,9 +1,11 @@
 /target/
-/.slopdetector/history.jsonl
-/.slopdetector/agent/
+/.statix/history.jsonl
+/.statix/agent/
 /.aislop/history.jsonl
 /.aislop/agent/
 /benchmarks/work/
 /benchmarks/__pycache__/
 /benchmarks/.work/
 /benchmarks/results-*/
+/.slopdetector/history.jsonl
+/.slopdetector/agent/

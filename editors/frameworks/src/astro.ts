@@ -1,9 +1,9 @@
 import {
-	type SlopdetectorAdapterOptions,
-	type SlopdetectorRunResult,
-	createSlopdetectorCiWorkflow,
-	createSlopdetectorPackageScripts,
-	maybeRunSlopdetector,
+	type StatixAdapterOptions,
+	type StatixRunResult,
+	createStatixCiWorkflow,
+	createStatixPackageScripts,
+	maybeRunStatix,
 } from "./core.js";
 
 export interface AstroIntegration {
@@ -13,28 +13,28 @@ export interface AstroIntegration {
 	};
 }
 
-export interface SlopdetectorAstroOptions extends SlopdetectorAdapterOptions {
+export interface StatixAstroOptions extends StatixAdapterOptions {
 	runOnBuild?: boolean;
 }
 
-export const createAstroSlopdetectorScripts = (): Record<string, string> =>
-	createSlopdetectorPackageScripts("astro");
+export const createAstroStatixScripts = (): Record<string, string> =>
+	createStatixPackageScripts("astro");
 
-export const createAstroSlopdetectorWorkflow = (): string => createSlopdetectorCiWorkflow();
+export const createAstroStatixWorkflow = (): string => createStatixCiWorkflow();
 
-export const runAstroSlopdetector = async (options: SlopdetectorAstroOptions = {}): Promise<SlopdetectorRunResult> =>
-	maybeRunSlopdetector("astro", {
+export const runAstroStatix = async (options: StatixAstroOptions = {}): Promise<StatixRunResult> =>
+	maybeRunStatix("astro", {
 		...options,
 		enabled: options.enabled ?? options.runOnBuild ?? false,
 	});
 
-const slopdetectorAstro = (options: SlopdetectorAstroOptions = {}): AstroIntegration => ({
-	name: "slopdetector/astro",
+const statixAstro = (options: StatixAstroOptions = {}): AstroIntegration => ({
+	name: "statix/astro",
 	hooks: {
 		"astro:build:start": async () => {
-			await runAstroSlopdetector(options);
+			await runAstroStatix(options);
 		},
 	},
 });
 
-export default slopdetectorAstro;
+export default statixAstro;

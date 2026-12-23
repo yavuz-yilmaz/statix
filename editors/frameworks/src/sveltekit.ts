@@ -1,22 +1,22 @@
 import {
-	type SlopdetectorRunResult,
-	createSlopdetectorCiWorkflow,
-	createSlopdetectorPackageScripts,
+	type StatixRunResult,
+	createStatixCiWorkflow,
+	createStatixPackageScripts,
 } from "./core.js";
-import slopdetectorVite, { type SlopdetectorViteOptions, type VitePluginLike, runViteSlopdetector } from "./vite.js";
+import statixVite, { type StatixViteOptions, type VitePluginLike, runViteStatix } from "./vite.js";
 
-export type SlopdetectorSvelteKitOptions = Omit<SlopdetectorViteOptions, "framework">;
+export type StatixSvelteKitOptions = Omit<StatixViteOptions, "framework">;
 
-export const createSvelteKitSlopdetectorScripts = (): Record<string, string> =>
-	createSlopdetectorPackageScripts("sveltekit");
+export const createSvelteKitStatixScripts = (): Record<string, string> =>
+	createStatixPackageScripts("sveltekit");
 
-export const createSvelteKitSlopdetectorWorkflow = (): string => createSlopdetectorCiWorkflow();
+export const createSvelteKitStatixWorkflow = (): string => createStatixCiWorkflow();
 
-export const runSvelteKitSlopdetector = async (
-	options: SlopdetectorSvelteKitOptions = {},
-): Promise<SlopdetectorRunResult> => runViteSlopdetector({ ...options, framework: "sveltekit" });
+export const runSvelteKitStatix = async (
+	options: StatixSvelteKitOptions = {},
+): Promise<StatixRunResult> => runViteStatix({ ...options, framework: "sveltekit" });
 
-const slopdetectorSvelteKit = (options: SlopdetectorSvelteKitOptions = {}): VitePluginLike =>
-	slopdetectorVite({ ...options, framework: "sveltekit" });
+const statixSvelteKit = (options: StatixSvelteKitOptions = {}): VitePluginLike =>
+	statixVite({ ...options, framework: "sveltekit" });
 
-export default slopdetectorSvelteKit;
+export default statixSvelteKit;

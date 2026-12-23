@@ -159,7 +159,7 @@ fn unknown_directives(source: &Source<'_>, out: &mut Vec<Diagnostic>) {
         }
         for (index, line) in comment.raw.split('\n').enumerate() {
             let Some(directive) =
-                re!(r"\b(?:slopdetector|aislop)-ignore-([A-Za-z0-9_-]+)\b").captures(line)
+                re!(r"\b(?:statix|slopdetector|aislop)-ignore-([A-Za-z0-9_-]+)\b").captures(line)
             else {
                 continue;
             };
@@ -174,8 +174,8 @@ fn unknown_directives(source: &Source<'_>, out: &mut Vec<Diagnostic>) {
                 _ => None,
             };
             let help = suggest.map_or_else(
-                || "Use slopdetector-ignore-next-line, slopdetector-ignore-line, slopdetector-ignore-file, or a bare slopdetector-ignore for the same line.".to_owned(),
-                |s| format!("Did you mean \"slopdetector-ignore-{s}\"?"),
+                || "Use statix-ignore-next-line, statix-ignore-line, statix-ignore-file, or a bare statix-ignore for the same line.".to_owned(),
+                |s| format!("Did you mean \"statix-ignore-{s}\"?"),
             );
             out.push(finding(
                 source.file,

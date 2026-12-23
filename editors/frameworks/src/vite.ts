@@ -1,10 +1,10 @@
 import {
-	type SlopdetectorAdapterOptions,
-	type SlopdetectorFramework,
-	type SlopdetectorRunResult,
-	createSlopdetectorCiWorkflow,
-	createSlopdetectorPackageScripts,
-	maybeRunSlopdetector,
+	type StatixAdapterOptions,
+	type StatixFramework,
+	type StatixRunResult,
+	createStatixCiWorkflow,
+	createStatixPackageScripts,
+	maybeRunStatix,
 } from "./core.js";
 
 type ViteApply = "serve" | "build";
@@ -16,44 +16,44 @@ export interface VitePluginLike {
 	closeBundle?: () => Promise<void>;
 }
 
-export interface SlopdetectorViteOptions extends SlopdetectorAdapterOptions {
+export interface StatixViteOptions extends StatixAdapterOptions {
 	framework?: Extract<
-		SlopdetectorFramework,
+		StatixFramework,
 		"vite" | "tanstack-start" | "redwoodsdk" | "t3" | "sveltekit"
 	>;
 	runOnBuild?: boolean;
 	hook?: "buildStart" | "closeBundle";
 }
 
-export const createViteSlopdetectorScripts = (
-	framework: SlopdetectorViteOptions["framework"] = "vite",
+export const createViteStatixScripts = (
+	framework: StatixViteOptions["framework"] = "vite",
 ): Record<string, string> => {
-	const scripts = createSlopdetectorPackageScripts(framework);
-	scripts["slopdetector:build-gate"] = "slopdetector ci --changes";
+	const scripts = createStatixPackageScripts(framework);
+	scripts["statix:build-gate"] = "statix ci --changes";
 	return scripts;
 };
 
-export const createViteSlopdetectorWorkflow = (): string => createSlopdetectorCiWorkflow();
+export const createViteStatixWorkflow = (): string => createStatixCiWorkflow();
 
-export const runViteSlopdetector = async (options: SlopdetectorViteOptions = {}): Promise<SlopdetectorRunResult> => {
+export const runViteStatix = async (options: StatixViteOptions = {}): Promise<StatixRunResult> => {
 	const framework = options.framework ?? "vite";
-	return maybeRunSlopdetector(framework, {
+	return maybeRunStatix(framework, {
 		...options,
 		enabled: options.enabled ?? options.runOnBuild ?? false,
 	});
 };
 
-const slopdetectorVite = (options: SlopdetectorViteOptions = {}): VitePluginLike => {
+const statixVite = (options: StatixViteOptions = {}): VitePluginLike => {
 	const hook = options.hook ?? "closeBundle";
 	const run = async () => {
-		await runViteSlopdetector(options);
+		await runViteStatix(options);
 	};
 
 	return {
-		name: "slopdetector:vite",
+		name: "statix:vite",
 		apply: "build",
 		...(hook === "buildStart" ? { buildStart: run } : { closeBundle: run }),
 	};
 };
 
-export default slopdetectorVite;
+export default statixVite;

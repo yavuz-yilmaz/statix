@@ -3,7 +3,7 @@ import { accessSync, constants } from "node:fs";
 import { delimiter, isAbsolute, join, relative, resolve } from "node:path";
 import * as vscode from "vscode";
 
-interface SlopdetectorDiagnostic {
+interface StatixDiagnostic {
 	filePath: string;
 	engine: string;
 	rule: string;
@@ -14,10 +14,10 @@ interface SlopdetectorDiagnostic {
 	fixable: boolean;
 }
 
-interface SlopdetectorEnvelope {
+interface StatixEnvelope {
 	schemaVersion: string;
 	score: number | null;
-	diagnostics: SlopdetectorDiagnostic[];
+	diagnostics: StatixDiagnostic[];
 	summary: {
 		errors: number;
 		warnings: number;
@@ -27,26 +27,26 @@ interface SlopdetectorEnvelope {
 }
 
 interface ScanOutcome {
-	envelope: SlopdetectorEnvelope;
+	envelope: StatixEnvelope;
 	stderr: string;
 }
 
-class SlopdetectorNotInstalledError extends Error {}
+class StatixNotInstalledError extends Error {}
 class UnsafeCliPathError extends Error {}
 
-const SEVERITY_MAP: Record<SlopdetectorDiagnostic["severity"], vscode.DiagnosticSeverity> = {
+const SEVERITY_MAP: Record<StatixDiagnostic["severity"], vscode.DiagnosticSeverity> = {
 	error: vscode.DiagnosticSeverity.Error,
 	warning: vscode.DiagnosticSeverity.Warning,
 	info: vscode.DiagnosticSeverity.Information,
 };
 
-const toSeverity = (severity: SlopdetectorDiagnostic["severity"]): vscode.DiagnosticSeverity =>
+const toSeverity = (severity: StatixDiagnostic["severity"]): vscode.DiagnosticSeverity =>
 	SEVERITY_MAP[severity] ?? vscode.DiagnosticSeverity.Warning;
 
-const DEFAULT_CLI = "slopdetector";
+const DEFAULT_CLI = "statix";
 
 const getConfiguredCliPath = (): string => {
-	const inspected = vscode.workspace.getConfiguration("slopdetector").inspect<string>("path");
+	const inspected = vscode.workspace.getConfiguration("statix").inspect<string>("path");
 	return inspected?.globalValue ?? inspected?.defaultValue ?? DEFAULT_CLI;
 };
 
@@ -97,14 +97,14 @@ const resolveCliPath = (command: string): string | undefined => {
 const getCliPath = (): string => {
 	const configuredPath = getConfiguredCliPath().trim();
 	if (!configuredPath) {
-		throw new SlopdetectorNotInstalledError("slopdetector CLI path is empty");
+		throw new StatixNotInstalledError("statix CLI path is empty");
 	}
 	const resolvedPath = resolveCliPath(configuredPath);
 	if (!resolvedPath) {
 		if (isPathLike(configuredPath)) {
-			throw new UnsafeCliPathError("slopdetector.path must be an absolute path or a command on PATH");
+			throw new UnsafeCliPathError("statix.path must be an absolute path or a command on PATH");
 		}
-		throw new SlopdetectorNotInstalledError("slopdetector CLI not found on PATH");
+		throw new StatixNotInstalledError("statix CLI not found on PATH");
 	}
 	return resolvedPath;
 };
@@ -120,40 +120,40 @@ const runScan = (cwd: string, include?: string): Promise<ScanOutcome> =>
 			{ cwd, maxBuffer: 16 * 1024 * 1024 },
 			(error, stdout, stderr) => {
 				if (error && isMissingBinary(error as NodeJS.ErrnoException)) {
-					reject(new SlopdetectorNotInstalledError(error.message));
+					reject(new StatixNotInstalledError(error.message));
 					return;
 				}
 				if (!stdout.trim()) {
-					reject(new Error(stderr.trim() || (error ? error.message : "slopdetector produced no output")));
+					reject(new Error(stderr.trim() || (error ? error.message : "statix produced no output")));
 					return;
 				}
 				try {
-					const envelope = JSON.parse(stdout) as SlopdetectorEnvelope & { error?: string };
+					const envelope = JSON.parse(stdout) as StatixEnvelope & { error?: string };
                     if (!Array.isArray(envelope.diagnostics) || !envelope.summary) {
-                        reject(new Error(envelope.error || "Unexpected slopdetector report"));
+                        reject(new Error(envelope.error || "Unexpected statix report"));
                         return;
                     }
                     resolve({ envelope, stderr });
 				} catch {
-					reject(new Error("Failed to parse slopdetector JSON output"));
+					reject(new Error("Failed to parse statix JSON output"));
 				}
 			},
 		);
 	});
 
-const toDiagnostic = (finding: SlopdetectorDiagnostic): vscode.Diagnostic => {
+const toDiagnostic = (finding: StatixDiagnostic): vscode.Diagnostic => {
 	const line = Math.max(0, finding.line - 1);
 	const column = Math.max(0, finding.column - 1);
 	const range = new vscode.Range(line, column, line, column + 1);
 	const diagnostic = new vscode.Diagnostic(range, finding.message, toSeverity(finding.severity));
-	diagnostic.source = "slopdetector";
+	diagnostic.source = "statix";
 	diagnostic.code = finding.rule;
 	return diagnostic;
 };
 
 const publishDiagnostics = (
 	collection: vscode.DiagnosticCollection,
-	envelope: SlopdetectorEnvelope,
+	envelope: StatixEnvelope,
     cwd: string,
 	scopedFile?: vscode.Uri,
 ): void => {
@@ -175,31 +175,31 @@ const publishDiagnostics = (
 	}
 };
 
-const updateStatusBar = (item: vscode.StatusBarItem, envelope: SlopdetectorEnvelope): void => {
-	item.text = envelope.score === null ? "$(shield) slopdetector" : `$(shield) slopdetector ${envelope.score}/100`;
+const updateStatusBar = (item: vscode.StatusBarItem, envelope: StatixEnvelope): void => {
+	item.text = envelope.score === null ? "$(shield) statix" : `$(shield) statix ${envelope.score}/100`;
 	item.tooltip = `${envelope.summary.errors} errors, ${envelope.summary.warnings} warnings (${envelope.summary.fixable} fixable)`;
 	item.show();
 };
 
 const reportFailure = (error: unknown, status: vscode.StatusBarItem): void => {
-	if (error instanceof SlopdetectorNotInstalledError) {
-		status.text = "$(shield) slopdetector: not installed";
-		status.tooltip = "Install the slopdetector CLI: cargo install --path /path/to/slopdetector --locked";
+	if (error instanceof StatixNotInstalledError) {
+		status.text = "$(shield) statix: not installed";
+		status.tooltip = "Install the statix CLI: cargo install --path /path/to/statix --locked";
 		status.show();
 		void vscode.window.showWarningMessage(
-			"slopdetector CLI not found. Install it with `cargo install --path /path/to/slopdetector --locked` or set the user-level `slopdetector.path` setting.",
+			"statix CLI not found. Install it with `cargo install --path /path/to/statix --locked` or set the user-level `statix.path` setting.",
 		);
 		return;
 	}
 	if (error instanceof UnsafeCliPathError) {
-		status.text = "$(shield) slopdetector: invalid CLI path";
+		status.text = "$(shield) statix: invalid CLI path";
 		status.tooltip = error.message;
 		status.show();
 		void vscode.window.showWarningMessage(error.message);
 		return;
 	}
 	const message = error instanceof Error ? error.message : String(error);
-	void vscode.window.showErrorMessage(`slopdetector scan failed: ${message}`);
+	void vscode.window.showErrorMessage(`statix scan failed: ${message}`);
 };
 
 const scan = async (
@@ -230,15 +230,15 @@ const workspaceRoot = (uri?: vscode.Uri): vscode.WorkspaceFolder | undefined => 
 };
 
 export const activate = (context: vscode.ExtensionContext): void => {
-	const collection = vscode.languages.createDiagnosticCollection("slopdetector");
+	const collection = vscode.languages.createDiagnosticCollection("statix");
 	const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 0);
-	status.command = "slopdetector.scanWorkspace";
+	status.command = "statix.scanWorkspace";
 	context.subscriptions.push(collection, status);
 
 	const scanWorkspace = (): void => {
 		const folder = workspaceRoot();
 		if (!folder) {
-			void vscode.window.showInformationMessage("slopdetector: open a folder to scan.");
+			void vscode.window.showInformationMessage("statix: open a folder to scan.");
 			return;
 		}
 		void scan(folder.uri.fsPath, folder.uri.fsPath, collection, status);
@@ -254,9 +254,9 @@ export const activate = (context: vscode.ExtensionContext): void => {
 	};
 
 	context.subscriptions.push(
-		vscode.commands.registerCommand("slopdetector.scanWorkspace", scanWorkspace),
+		vscode.commands.registerCommand("statix.scanWorkspace", scanWorkspace),
 		vscode.workspace.onDidSaveTextDocument((document) => {
-			if (vscode.workspace.getConfiguration("slopdetector").get<boolean>("scanOnSave", true)) {
+			if (vscode.workspace.getConfiguration("statix").get<boolean>("scanOnSave", true)) {
 				scanDocument(document);
 			}
 		}),

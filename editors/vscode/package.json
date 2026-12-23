@@ -1,7 +1,7 @@
 {
-  "name": "slopdetector-vscode",
-  "displayName": "slopdetector",
-  "description": "Surface slopdetector code-quality findings as diagnostics in VS Code by shelling out to your installed slopdetector CLI.",
+  "name": "statix-vscode",
+  "displayName": "Statix",
+  "description": "Surface statix code-quality findings as diagnostics in VS Code by shelling out to your installed statix CLI.",
   "version": "0.1.0",
   "publisher": "local-tools",
   "license": "MIT",
@@ -18,20 +18,20 @@
   "contributes": {
     "commands": [
       {
-        "command": "slopdetector.scanWorkspace",
-        "title": "slopdetector: Scan Workspace"
+        "command": "statix.scanWorkspace",
+        "title": "statix: Scan Workspace"
       }
     ],
     "configuration": {
-      "title": "slopdetector",
+      "title": "statix",
       "properties": {
-        "slopdetector.path": {
+        "statix.path": {
           "type": "string",
-          "default": "slopdetector",
+          "default": "statix",
           "scope": "application",
-          "description": "User-level absolute path or PATH command for the slopdetector CLI executable. Workspace settings are ignored for security."
+          "description": "User-level absolute path or PATH command for the statix CLI executable. Workspace settings are ignored for security."
         },
-        "slopdetector.scanOnSave": {
+        "statix.scanOnSave": {
           "type": "boolean",
           "default": true,
           "description": "Refresh code-quality findings when a workspace file is saved."

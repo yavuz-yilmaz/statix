@@ -231,7 +231,7 @@ fn java_failure(tool: &str, path: &str, message: impl AsRef<str>) -> Diagnostic 
         0,
         0,
         format!("{tool} failed: {}", message.as_ref().trim()),
-        "Check the tool and project configuration. Bundled tools: slopdetector tools --java (requires JDK 21+)",
+        "Check the tool and project configuration. Bundled tools: statix tools --java (requires JDK 21+)",
         "Java Lint",
         false,
     )
@@ -780,10 +780,10 @@ pub(super) fn jb(context: &Context<'_>, tool: &Tool, language: Language) -> Vec<
             continue;
         };
         let report = caches.path().join("report.xml");
-        let settings = caches.path().join("slopdetector.DotSettings");
+        let settings = caches.path().join("statix.DotSettings");
         if fs::write(
             &settings,
-            include_bytes!("../../../data/slopdetector.DotSettings"),
+            include_bytes!("../../../data/statix.DotSettings"),
         )
         .is_err()
         {

@@ -1,7 +1,7 @@
-- id: slopdetector
-  name: slopdetector
+- id: statix
+  name: statix
   description: Report code-quality findings in staged source files.
-  entry: slopdetector scan --staged
+  entry: statix scan --staged
   language: rust
   pass_filenames: false
   require_serial: true

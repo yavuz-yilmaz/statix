@@ -72,7 +72,7 @@ fn duplicate_imports(source: &Source<'_>, out: &mut Vec<Diagnostic>) {
         if first != i + 1 {
             out.push(finding(source.file, "duplicate-import", Severity::Warning, i + 1, 1,
                 format!("\"{spec}\" is also imported on line {first}. Merge into a single import statement."),
-                "Two imports from the same module split readers' attention and grow the import block. Run slopdetector fix to merge them automatically.", true));
+                "Two imports from the same module split readers' attention and grow the import block. Run statix fix to merge them automatically.", true));
         }
     }
 }
@@ -931,7 +931,7 @@ fn unused_css(context: &Context<'_>, out: &mut Vec<Diagnostic>) {
             };
             out.push(finding(&file, "unused-css", Severity::Warning, *line, 0,
                     format!("CSS class '.{class_name}' is defined but never referenced in the codebase"),
-                    "Remove the dead CSS rule, or confirm the class is used dynamically and add a slopdetector-ignore comment.", false));
+                    "Remove the dead CSS rule, or confirm the class is used dynamically and add a statix-ignore comment.", false));
         }
     }
 }

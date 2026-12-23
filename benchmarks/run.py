@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare scan times, scores and JSON reports from Aislop and slopdetector."""
+"""Compare scan times, scores and JSON reports from Aislop and statix."""
 
 import argparse
 from collections import Counter
@@ -161,8 +161,9 @@ def scan_environment(work, original, ruff, threads):
     env.update(
         {
             "PATH": os.pathsep.join([*tool_paths, env.get("PATH", "")]),
+            "STATIX_TOOL_DIR": str(tools),
             "SLOPDETECTOR_TOOL_DIR": str(tools),
-            "SLOPDETECTOR_NO_HISTORY": "1",
+            "STATIX_NO_HISTORY": "1",
             "AISLOP_NO_TELEMETRY": "1",
             "AISLOP_NO_UPDATE_NOTIFIER": "1",
             "AISLOP_NO_HISTORY": "1",
@@ -369,7 +370,7 @@ def run_case(project, profile, snapshot, session, executables, env, args, index)
     config_dir.mkdir(exist_ok=True)
     config = config_dir / "config.yml"
     if any((target / directory / filename).exists()
-           for directory in (".aislop", ".slopdetector")
+           for directory in (".aislop", ".statix", ".slopdetector")
            for filename in ("config.yml", "config.yaml", "rules.yml", "rules.yaml")):
         raise RuntimeError(f"{name} snapshot includes scanner configuration")
     shutil.copyfile(HERE / "profiles" / f"{profile}.yml", config)
@@ -410,7 +411,7 @@ def report_markdown(report):
     machine = report["machine"]
     toolchain = report["toolchain"]
     lines = [
-        "# Aislop ve slopdetector tarama karşılaştırması",
+        "# Aislop ve statix tarama karşılaştırması",
         "",
         f"Aislop commit'i `{report['originalCommit'][:12]}`. "
         f"Her uygulama için {report['warmups']} ısınma ve {report['runs']} ölçüm. "
@@ -418,7 +419,7 @@ def report_markdown(report):
         f"Ortamdaki mantıksal işlemci sayısı {machine['cpuCount']}. "
         f"Rayon sınırı {machine['rayonThreads']}. Node.js `{toolchain['node']}`.",
         "",
-        "| Profil | Proje | Aislop ms | slopdetector ms | Dosya | Puan | Bulgu | Eş davranış hız oranı |",
+        "| Profil | Proje | Aislop ms | statix ms | Dosya | Puan | Bulgu | Eş davranış hız oranı |",
         "|---|---|---:|---:|---|---|---|---:|",
     ]
     for case in report["cases"]:
@@ -442,9 +443,9 @@ def report_markdown(report):
             fields = ", ".join(parity["differingFields"]) or "bulgular"
             notes.append(
                 f"- **{name}** alan farkı {fields}. Tam eşleşen {parity['matched']} bulgu, "
-                f"Aislop'a özgü {parity['upstreamOnly']}, slopdetector'a özgü {parity['rustOnly']} kayıt."
+                f"Aislop'a özgü {parity['upstreamOnly']}, Statix’e özgü {parity['rustOnly']} kayıt."
             )
-        for flavor, label in (("original", "Aislop"), ("rust", "slopdetector")):
+        for flavor, label in (("original", "Aislop"), ("rust", "statix")):
             result = case.get(flavor)
             if result and (not result["stable"] or result["problems"]):
                 notes.append(
@@ -461,7 +462,7 @@ def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--original-source", type=Path, default=ROOT.parent / "aislop")
     parser.add_argument("--work-dir", type=Path, default=HERE / ".work")
-    parser.add_argument("--rust-bin", type=Path, default=ROOT / "target/release/slopdetector")
+    parser.add_argument("--rust-bin", type=Path, default=ROOT / "target/release/statix")
     parser.add_argument("--project", action="append", help="Run the named project. Repeat to select more.")
     parser.add_argument("--profile", choices=PROFILES, action="append")
     parser.add_argument("--warmups", type=int, default=2)
@@ -499,7 +500,7 @@ def main():
 
     binary = args.rust_bin.resolve()
     if not args.original_only and not binary.is_file():
-        raise RuntimeError(f"Missing slopdetector binary at {binary}. Run cargo build --release first.")
+        raise RuntimeError(f"Missing statix binary at {binary}. Run cargo build --release first.")
     executables = {"original": [shutil.which("node"), str(original / "dist/cli.js")]}
     if not args.original_only:
         executables["rust"] = [str(binary)]

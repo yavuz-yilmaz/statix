@@ -5,10 +5,10 @@ use anyhow::{Result, bail};
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use serde_json::json;
 
-use slopdetector::commands;
-use slopdetector::discovery::Mode;
-use slopdetector::report::{self, VERSION};
-use slopdetector::scan::{self, Options};
+use statix::commands;
+use statix::discovery::Mode;
+use statix::report::{self, VERSION};
+use statix::scan::{self, Options};
 
 #[derive(Parser)]
 #[command(
@@ -917,7 +917,7 @@ fn run_scan(args: ScanArgs, ci: bool, human: bool, out: &mut impl Write) -> Resu
         Err(error) => return Err(error),
     };
     if args.explain_scope {
-        let result = slopdetector::discovery::explain(
+        let result = statix::discovery::explain(
             &prepared.root,
             &prepared.config,
             &prepared.scope,

@@ -27,10 +27,10 @@ static DATA: LazyLock<Regex> = LazyLock::new(|| {
 ).unwrap()
 });
 static NEXT_BLOCK: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?:slopdetector|aislop)[- ]ignore(?:-next-block|-file)?\b.*\b(?:duplicate-block|code-quality/duplicate-block)\b").unwrap()
+    Regex::new(r"(?:statix|slopdetector|aislop)[- ]ignore(?:-next-block|-file)?\b.*\b(?:duplicate-block|code-quality/duplicate-block)\b").unwrap()
 });
 static IGNORE_FILE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?:slopdetector|aislop)[- ]ignore-file\b.*\b(?:duplicate-block|code-quality/duplicate-block)\b")
+    Regex::new(r"(?:statix|slopdetector|aislop)[- ]ignore-file\b.*\b(?:duplicate-block|code-quality/duplicate-block)\b")
         .unwrap()
 });
 

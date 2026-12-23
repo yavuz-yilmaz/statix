@@ -12,7 +12,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "slopdetector"
+name = "statix"
 version = "0.1.0"
 dependencies = [
  "aho-corasick",

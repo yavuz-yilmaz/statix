@@ -295,7 +295,7 @@ pub(super) fn oxlint(context: &Context<'_>, tool: &Tool) -> io::Result<Vec<Diagn
         return Ok(Vec::new());
     }
     let mut settings = tempfile::Builder::new()
-        .prefix("slopdetector-oxlint-")
+        .prefix("statix-oxlint-")
         .suffix(".json")
         .tempfile()?;
     serde_json::to_writer(settings.as_file_mut(), &config(context, &environment))?;
@@ -409,7 +409,7 @@ pub(in crate::engines) fn expo_findings(output: &str) -> Vec<Diagnostic> {
             0,
             0,
             *message,
-            "Install project dependencies, then re-run `slopdetector scan`.",
+            "Install project dependencies, then re-run `statix scan`.",
             "Expo",
             false,
         )];

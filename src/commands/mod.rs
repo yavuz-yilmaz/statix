@@ -145,7 +145,7 @@ pub fn init(directory: &Path, strict: bool, ci: bool, out: &mut impl Write) -> R
         out,
     )?;
     if ci {
-        let workflow = root.join(".github/workflows/slopdetector.yml");
+        let workflow = root.join(".github/workflows/statix.yml");
         fs::create_dir_all(workflow.parent().context("missing workflow directory")?)?;
         write_new(&workflow, include_str!("../../data/workflow.yml"), out)?;
     }
@@ -272,6 +272,7 @@ pub fn record_history(prepared: &Prepared, report: &Report) {
         || !io::stdout().is_terminal()
         || std::env::var_os("CI").is_some()
         || std::env::var_os("SLOPDETECTOR_NO_HISTORY").is_some()
+        || std::env::var_os("STATIX_NO_HISTORY").is_some()
         || std::env::var_os("AISLOP_NO_HISTORY").is_some()
     {
         return;
@@ -386,7 +387,7 @@ pub fn update(directory: &Path, out: &mut impl Write) -> Result<i32> {
     if !origin.status.success() {
         writeln!(
             out,
-            "Configure an origin in the slopdetector source checkout to check for updates."
+            "Configure an origin in the statix source checkout to check for updates."
         )?;
         return Ok(0);
     }
@@ -403,7 +404,7 @@ pub fn update(directory: &Path, out: &mut impl Write) -> Result<i32> {
             .and_then(|package| package.get("name"))
             .and_then(toml::Value::as_str)
             == Some(env!("CARGO_PKG_NAME")),
-        "Choose the slopdetector source checkout"
+        "Choose the statix source checkout"
     );
     let remote = Command::new("git")
         .arg("-C")
