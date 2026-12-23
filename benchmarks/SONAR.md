@@ -1,0 +1,143 @@
+# Statix ve SonarQube doğruluk deneyi
+
+23 Aralık 2026 tarihinde aynı VDS’teki iki araçla 200 fonksiyonun sorunlu ve kontrol
+sürümlerini taradık. **Statix 170, SonarQube 200 çifti doğru ayırdı.** Bir çiftin
+başarılı sayılması için aynı aracın yalnızca sorunlu sürümde, belirlenen kural ve
+satır aralığında uyarı vermesi gerekiyor.
+
+[Grafikli rapor](results/2026-12-23-sonar/report.html) ·
+[Ölçümler](results/2026-12-23-sonar/metrics.csv) ·
+[900 sürümün kararları](results/2026-12-23-sonar/cases.csv) ·
+[Ortam ve tarama kayıtları](results/2026-12-23-sonar/summary.json)
+
+## Ne bulduk?
+
+| Ortak davranış | Statix | SonarQube | Statix kuralı | SonarQube kuralı |
+|---|---:|---:|---|---|
+| Python, dönüşten sonraki çağrı | 47/50 | 50/50 | `ai-slop/unreachable-code` | `python:S1763` |
+| JavaScript, dönüşten sonraki çağrı | 24/50 | 50/50 | `ai-slop/unreachable-code` | `javascript:S1763` |
+| Python, türsüz hata yakalama | 50/50 | 50/50 | `ai-slop/python-bare-except` | `python:S5754` |
+| JavaScript, yalnızca aynı hatayı yeniden fırlatma | 49/50 | 50/50 | `ai-slop/redundant-try-catch` | `javascript:S2737` |
+
+Statix 200 sorundan 171’ini yakaladı. 200 kontrolün birinde hedef uyarıyı verdi.
+Çift bazında 170 başarı elde etti. SonarQube 200 sorunun tamamını buldu ve
+kontrollerde hedef uyarı vermedi.
+
+Üç tekrarda da iki araç 900 sürümün tamamını analiz etti. Her araç 900
+sürümün her birinde kendi hedef kararını korudu. 30 ana taramanın toplam
+ölçüm süresi 12 dakika 39 saniyeydi. Süreye veri hazırlığı, kurulum, dört
+deneme taraması ve sonuçların API üzerinden çekilmesi dahil değil.
+
+| İlk tarama, 400 sürüm | Statix | SonarQube |
+|---|---:|---:|
+| Duyarlılık | %85,50 | %100 |
+| Kesinlik | %99,42 | %100 |
+| F1 | %91,94 | %100 |
+| Yanlış pozitif oranı | %0,50 | %0 |
+
+**Kural farkı.** JavaScript etiketi yalnızca `catch (e) { throw e; }` biçimini hedefliyor.
+`78a0e4876117fd35` numaralı çiftin kontrolünde `return Promise.reject(e)` var.
+Statix bunu da uyarı kapsamına alıyor. Bu yüzden tek yanlış pozitif, deneyin dar
+tanımına göre sayıldı. Sonucu gördükten sonra hiçbir örneği değiştirmedik.
+Bu çifti ayrı tutarsak geriye kalan 199 çiftte sonuçlar 170 ve 199 olur.
+
+**Biçim.** İki sürüme de aynı türde değişiklik uyguladık. Boş satır eklenen
+170 sürümde 10, yorum eklenen 150 sürümde 8 Statix uyarısı kayboldu. Girintisi
+değişen 80 sürümde karar değişmedi. Kaybolan 18 uyarının tümü JavaScript’te
+erişilemeyen kod kuralındaydı. SonarQube hiçbir kararını değiştirmedi.
+Biçim değişiminden sonra doğru ayrılan çift sayıları Statix için 152,
+SonarQube için 200 oldu. Statix’in [mevcut JavaScript kontrolü](../src/engines/ai_slop/general.rs)
+noktalı virgülle biten bir çıkışın hemen altındaki satıra bakıyor.
+
+**Değiştirilmemiş kod.** Önceki pilotta yer almayan 100 depodan birer fonksiyon
+seçtik. İki dilde de 25 sorunlu ve 25 kontrol örneği var. Sadece hata yakalama
+kurallarında Statix 48/50, SonarQube 49/50 sorunu tespit etti. İki aracın da
+50 kontrolde yanlış uyarı sayısı sıfırdı. 97 fonksiyonda ikisi de doğru karar
+verdi. Birinde yalnız Statix, ikisinde yalnız SonarQube başarılı oldu.
+
+Burada gerçek projelerden alınmış bağımsız fonksiyonları değerlendiriyoruz.
+Örnekler dengeli seçildi. Başarı oranları tam bir depodaki hata sıklığını veya
+ürünlerin bütün kurallardaki doğruluğunu göstermez. Pilot hız ölçümü eski
+`slopdetector` derlemesine, bu doğruluk deneyi güncel `statix` derlemesine ait.
+
+## Bir kişi VDS’te nasıl tekrarlayabilir?
+
+Gerekenler Linux, Python 3.12+, DuckDB 2.0.1, Rust 1.88+, SonarScanner CLI,
+Docker ve Acorn içeren Node.js. Bu makinede SonarScanner 8.5.0.16571,
+Node.js 24.22.3 ve Acorn 8.18.0 kullanıldı. Varsayılan veri yolları
+`../CodeSearchNet` ve `../pilot/perfbench/datasets/pilot-10000`.
+[CodeSearchNet sürümü](https://huggingface.co/datasets/code-search-net/code_search_net/tree/bd0cf261e357a3eb5c8fba490d23ec1a1cd59555)
+için Python ve JavaScript train Parquet dosyaları ve `SHA256SUMS` gerekli.
+Pilot klasöründe `manifest.jsonl`, `stats.json` ve `sources` bulunmalı.
+
+Depo kökünde bu VDS’in mevcut yollarıyla çalıştırın.
+
+```bash
+export PATH="$HOME/.cargo/bin:$PATH"
+export PYTHONPATH="/tmp/csn_estimate_lib${PYTHONPATH:+:$PYTHONPATH}"
+cargo build --locked --release
+python3 -m unittest discover -s benchmarks -p 'test_*.py'
+python3 benchmarks/compare_sonar.py --isolated --output benchmarks/.work/new-quality
+```
+
+`--isolated` yerel `sonarqube:community` ve `postgres:17` imajlarıyla geçici
+konteynerler açar. Sunucuyu yalnızca 127.0.0.1 üzerinde dinletir. Deneye özel
+projeyi ve profilleri ayarlar. Eski pilot projesine dokunmaz. Çıkışta yalnızca
+o çalışmada oluşturulan konteynerleri ve ağı kaldırır. Yeni deney için boş bir
+çıktı dizini seçin. Aynı imaj etiketlerinin zamanla değişebileceğini dikkate alın.
+Bu ölçümde SonarQube Community Build 26.12.0.136340 kullanıldı.
+
+`--prepare-only` veri hazırlığını sunucuya bağlanmadan sınar. `--source`,
+`--pilot`, `--node` ve `--binary` ile yerel yollar değiştirilebilir.
+Ölçüler ve raporlar çıktı klasörünün `report/` altındadır. Bu VDS’teki mevcut
+deneyi sunucu olmadan yeniden raporlamak için aşağıdaki komut yeterlidir.
+
+```bash
+python3 benchmarks/compare_sonar.py --report-only --output benchmarks/.work/quality
+```
+
+Kalıcı bir yerel sunucu için `--isolated` seçeneğini kaldırın. Varsayılan
+`SONAR_HOST_URL` değeri `http://127.0.0.1:9000`. Boş ve ayrı bir özel projeye
+Python ve JavaScript için **Sonar way comprehensive** atayın. Proje anahtarı
+`--project` ile değiştirilebilir. Tarama için `SONAR_TOKEN`, gerekirse
+dosyaları, açık bulguları ve analiz geçmişini okuyabilen bir kullanıcı için
+`SONAR_READ_TOKEN` kullanılır. Değerleri komut satırına yazmayın.
+`--trial-only` yalnız deneme çiftlerini çalıştırır. Aynı ortam ve çıktı
+diziniyle tekrar başlatınca tamamlanmış taramalar korunur.
+
+## Etiketler ve puanlama
+
+- Statix’in [çekirdek profili](profiles/core.yml) ile SonarQube’un kapsamlı
+  profili kullanılır. Yalnızca tabloda eşleşen kurallar puanlanır. İki ürünün
+  kural eşikleri farklı olan parametre sayısı gibi kontrolleri puan dışındadır.
+- Pilotun 10.000 kaynak özeti doğrulanır. Python AST ve Acorn ile fonksiyonlar
+  çalıştırılmadan ayrıştırılır. Ayrıştırıcıların belirlediği hedefler, tohum 42,
+  dosya özetleri ve beklenen kararlar tarama öncesi kaydedilir. Bir fonksiyon
+  sadece bir senaryoya girer. Senaryo başına bir depodan en fazla üç kaynak alınır.
+- Erişilemeyen kod için düz bir fonksiyonun son çağrısı ile son `return`
+  ifadesi yer değiştirir. Ters değişimden sonra sözdizimi ağacı özgün ağaçla
+  aynı olmalıdır. Python’da tek ve belirli bir istisna sınıfını yakalayan,
+  `raise` içermeyen bloğun başlığı `except:` olur. JavaScript’te
+  `finally` içermeyen tek yakalayıcı seçilir. Deney sürümü yalnızca
+  `throw e` içerir. Kontrolün gövdesi doludur ve `throw` içermez.
+- A ve B gruplarında aynı çiftin farklı sürümleri var. Her birinde 100 sorunlu
+  ve 100 kontrol bulunur. `a_fmt` ve `b_fmt` sürümlerinin konum bilgisi
+  çıkarılmış sözdizimi ağaçları özgün sürümlerle aynıdır. Hedef satırlar yeniden
+  hesaplanır. `natural` grubu için pilot depoları ve yinelenen kaynaklar elenir.
+  Python’da `except` geçen adayların sabit sıralı ilk 3.000 satırı, JavaScript’te
+  `catch` geçen adayların tümü ayrıştırılır. Seçilen metinler aynen korunur.
+- Önce her senaryodan beş ayrı çiftle 4 deneme taraması yapılır. Ardından
+  5 grup × 2 araç × 3 tekrarla 30 tarama seri yürür. SonarQube’da otomatik
+  JavaScript paket elemesi kapatılır. İşin başarı durumu, analiz kimliği, dosya
+  listesi ve tarama günlükleri kontrol edilir. Son analizdeki açık uyarılar alınır.
+- Bir uyarı için dosya, kural ve başlangıç satırı hedefle eşleşmelidir.
+  Çağrının satır aralığı ya da yakalayıcı başlığının satırı kullanılır.
+  Tekrarlar birleştirilir. Eksik analizler ayrıca kaydedilir. İlk taramada
+  iki aracın iki sürümünü de incelediği çiftler aynı paydada değerlendirilir.
+  Tekrar tutarlılığı ve biçim karşılaştırması her aracın kendi kararlarına bakar.
+- `metrics.csv` içinde `correct` doğru ayrılan çiftleri, doğal grupta doğru
+  sınıflandırılan fonksiyonları sayar. `n` ortak değerlendirilen sürüm sayısıdır.
+  `cases.csv` içinde `positive` beklenen karardır. Araç sütunlarında 1 hedef
+  uyarı, 0 uyarı yok, boş hücre eksik analiz anlamına gelir. Kaynak konumu
+  dil, bölüm ve sıfırdan başlayan Parquet satır numarasıyla bulunur.
+  Yerel `sets/` ve `raw/` klasörleri kaynak kod içerebildiğinden yayımlanmaz.

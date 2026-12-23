@@ -1,15 +1,19 @@
 # Tarama performansı karşılaştırması
 
+[Statix ve SonarQube doğruluk deneyi](SONAR.md) 200 kontrollü çift, 400 biçim
+değişikliği ve 100 değiştirilmemiş fonksiyon için ayrı sonuçlar sunar.
+Deneyin betiği `compare_sonar.py` kaynak kodu çalıştırmadan etiketleri belirler.
+
 Karşılaştırma ayrı süreçlerde aynı kaynak dosyalarını tarar, kalite puanını hesaplar ve JSON
 raporunu üretir. Ölçüm, komutun başlatılmasından çıkışına kadar geçen duvar saati süresini
 kapsar. İndirme, derleme, ortam hazırlığı ve çıktıların karşılaştırılması ölçümün dışındadır.
 Her uygulama için varsayılan olarak iki ısınma ve yedi ölçüm alınır. Çalıştırma sırası
 dönüşümlüdür. Her iki karşılaştırma da medyanı ve ham ölçümleri kaydeder.
 
-## İki slopdetector derlemesini karşılaştırma
+## İki statix derlemesini karşılaştırma
 
 [15 Aralık raporu](results/2026-12-15-native.md) ve
-[ham ölçümler](results/2026-12-15-native.json) önceki slopdetector derlemesiyle aynı dosyaları
+[ham ölçümler](results/2026-12-15-native.json) önceki statix derlemesiyle aynı dosyaları
 tarayan yeni derlemenin sürelerini gösterir. Beş gerçek proje ve beş yapay stres
 örneği ayrı değerlendirilir.
 
@@ -39,11 +43,11 @@ sırası, tüm bulguların içerikleri ve tekrar sayıları korunur. Fark varsa,
 motorlardan biri çalışmazsa veya taranan dosyaların SHA-256 özeti değişirse
 betik hata vererek durur.
 
-## Aislop ve slopdetector karşılaştırması
+## Aislop ve statix karşılaştırması
 
 [7 Aralık raporu](results/2026-12-07-final.md) ve
 [ham ölçümler](results/2026-12-07-final.json) aynı projelerdeki Aislop ve
-slopdetector taramalarını karşılaştırır.
+statix taramalarını karşılaştırır.
 
 Python 3.12+, Node.js 22.18+, pnpm, Git ve Rust araç zinciri gerekir. Genişletilmiş
 profildeki Python taraması için `uv`, Ruff'ın sabit sürümünü yalıtılmış bir ortama kurar.
@@ -64,7 +68,7 @@ ve sonra özetlenerek taramanın bunları değiştirmediği doğrulanır.
 python3 benchmarks/run.py --project click --profile core
 python3 benchmarks/run.py --original-only
 python3 benchmarks/run.py --require-parity
-python3 benchmarks/verify_fixture.py --native target/release/slopdetector
+python3 benchmarks/verify_fixture.py --native target/release/statix
 ```
 
 ## Örnek projeler
