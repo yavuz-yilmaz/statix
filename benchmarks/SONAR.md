@@ -1,53 +1,71 @@
 # Statix ve SonarQube doğruluk deneyi
 
-23 Aralık 2026 tarihinde aynı VDS’teki iki araçla 200 fonksiyonun sorunlu ve kontrol
-sürümlerini taradık. **Statix 170, SonarQube 200 çifti doğru ayırdı.** Bir çiftin
+24 Aralık 2026 tarihinde aynı VDS’teki iki araçla 200 fonksiyonun sorunlu ve kontrol
+sürümlerini taradık. **Statix 196, SonarQube 200 çifti doğru ayırdı.** Bir çiftin
 başarılı sayılması için aynı aracın yalnızca sorunlu sürümde, belirlenen kural ve
 satır aralığında uyarı vermesi gerekiyor.
 
-[Grafikli rapor](results/2026-12-23-sonar/report.html) ·
-[Ölçümler](results/2026-12-23-sonar/metrics.csv) ·
-[900 sürümün kararları](results/2026-12-23-sonar/cases.csv) ·
-[Ortam ve tarama kayıtları](results/2026-12-23-sonar/summary.json)
+[Grafikli rapor](results/2026-12-24-sonar/report.html) ·
+[Ölçümler](results/2026-12-24-sonar/metrics.csv) ·
+[900 sürümün kararları](results/2026-12-24-sonar/cases.csv) ·
+[Ortam ve tarama kayıtları](results/2026-12-24-sonar/summary.json)
 
 ## Ne bulduk?
 
 | Ortak davranış | Statix | SonarQube | Statix kuralı | SonarQube kuralı |
 |---|---:|---:|---|---|
 | Python, dönüşten sonraki çağrı | 47/50 | 50/50 | `ai-slop/unreachable-code` | `python:S1763` |
-| JavaScript, dönüşten sonraki çağrı | 24/50 | 50/50 | `ai-slop/unreachable-code` | `javascript:S1763` |
+| JavaScript, dönüşten sonraki çağrı | 50/50 | 50/50 | `ai-slop/unreachable-code` | `javascript:S1763` |
 | Python, türsüz hata yakalama | 50/50 | 50/50 | `ai-slop/python-bare-except` | `python:S5754` |
 | JavaScript, yalnızca aynı hatayı yeniden fırlatma | 49/50 | 50/50 | `ai-slop/redundant-try-catch` | `javascript:S2737` |
 
-Statix 200 sorundan 171’ini yakaladı. 200 kontrolün birinde hedef uyarıyı verdi.
-Çift bazında 170 başarı elde etti. SonarQube 200 sorunun tamamını buldu ve
+Statix 200 sorundan 197’sini yakaladı. 200 kontrolün birinde hedef uyarıyı verdi.
+Çift bazında 196 başarı elde etti. SonarQube 200 sorunun tamamını buldu ve
 kontrollerde hedef uyarı vermedi.
 
 Üç tekrarda da iki araç 900 sürümün tamamını analiz etti. Her araç 900
 sürümün her birinde kendi hedef kararını korudu. 30 ana taramanın toplam
-ölçüm süresi 12 dakika 39 saniyeydi. Süreye veri hazırlığı, kurulum, dört
+ölçüm süresi 11 dakika 31 saniyeydi. Süreye veri hazırlığı, kurulum, dört
 deneme taraması ve sonuçların API üzerinden çekilmesi dahil değil.
 
 | İlk tarama, 400 sürüm | Statix | SonarQube |
 |---|---:|---:|
-| Duyarlılık | %85,50 | %100 |
-| Kesinlik | %99,42 | %100 |
-| F1 | %91,94 | %100 |
+| Duyarlılık | %98,50 | %100 |
+| Kesinlik | %99,49 | %100 |
+| F1 | %98,99 | %100 |
 | Yanlış pozitif oranı | %0,50 | %0 |
 
 **Kural farkı.** JavaScript etiketi yalnızca `catch (e) { throw e; }` biçimini hedefliyor.
 `78a0e4876117fd35` numaralı çiftin kontrolünde `return Promise.reject(e)` var.
 Statix bunu da uyarı kapsamına alıyor. Bu yüzden tek yanlış pozitif, deneyin dar
 tanımına göre sayıldı. Sonucu gördükten sonra hiçbir örneği değiştirmedik.
-Bu çifti ayrı tutarsak geriye kalan 199 çiftte sonuçlar 170 ve 199 olur.
+Bu çifti ayrı tutarsak geriye kalan 199 çiftte sonuçlar 196 ve 199 olur.
 
-**Biçim.** İki sürüme de aynı türde değişiklik uyguladık. Boş satır eklenen
-170 sürümde 10, yorum eklenen 150 sürümde 8 Statix uyarısı kayboldu. Girintisi
-değişen 80 sürümde karar değişmedi. Kaybolan 18 uyarının tümü JavaScript’te
-erişilemeyen kod kuralındaydı. SonarQube hiçbir kararını değiştirmedi.
-Biçim değişiminden sonra doğru ayrılan çift sayıları Statix için 152,
-SonarQube için 200 oldu. Statix’in [mevcut JavaScript kontrolü](../src/engines/ai_slop/general.rs)
-noktalı virgülle biten bir çıkışın hemen altındaki satıra bakıyor.
+**Biçim.** 170 sürüme boş satır, 150 sürüme yorum ekledik ve 80 sürümün
+girintisini değiştirdik. İki araç da 400 kararın tamamını korudu.
+Statix biçim değişikliğinden sonra da 196, SonarQube 200 çifti doğru ayırdı.
+[Önceki deneyde](results/2026-12-23-sonar/metrics.csv) JavaScript’te erişilemeyen
+kod kuralının sonucu 24/50’den 6/50’ye düşmüştü. [AST denetimi](../src/engines/ai_slop/js_ast.rs)
+ile iki sonuç da 50/50 oldu. Yeni ölçümde aynı veri setini ve kural profillerini kullandık.
+
+**Süre.** Toplam 900 sürüm içeren beş grubun toplam tarama süresinin üç turdaki medyanı
+Statix için 0,397 saniye, SonarQube için 229,36 saniyeydi. SonarQube daha geniş
+bir kural kümesi kullandı ve süresine sunucu işlemleri de dahil.
+
+Ayrı bir hız deneyinde, 23 Aralık’taki Statix derlemesiyle yeni derlemeyi
+(`a30cfa5`) aynı makinede dönüşümlü çalıştırdık. Her veri seti ve sürüm için
+iki ısınma turundan sonra 20 kez `statix scan --json` çalıştırdık.
+`pilot-10000` veri setinde [core profilini](profiles/core.yml) kullandık.
+
+| Medyan tarama süresi | Önceki Statix | Yeni Statix |
+|---|---:|---:|
+| 5.000 JavaScript dosyası | 307,07 ms | 290,41 ms |
+| 5.000 JavaScript ve 5.000 Python dosyası | 479,98 ms | 488,77 ms |
+
+[Ham ölçümlerde](results/2026-12-24-sonar/perf.json) `ms` toplam süreyi,
+`ai` AI Slop motorunun süresini milisaniye olarak gösterir. `hits` erişilemeyen
+kod uyarılarının sayısıdır. Her iki veri setinde de sürelerin çeyrekler arası
+aralıkları örtüşüyor.
 
 **Değiştirilmemiş kod.** Önceki pilotta yer almayan 100 depodan birer fonksiyon
 seçtik. İki dilde de 25 sorunlu ve 25 kontrol örneği var. Sadece hata yakalama

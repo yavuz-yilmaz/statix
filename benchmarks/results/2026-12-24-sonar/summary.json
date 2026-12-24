@@ -1,0 +1,973 @@
+{
+  "dataset": {
+    "acorn": "8.18.0",
+    "duckdb": "2.0.1",
+    "javascript_train_sha256": "e2e97aa6a5682f03c28af4bf6905493fc5ede6beebee972dfdf7be6c25c6e4ab",
+    "node": "v24.22.3",
+    "pilot_sha256": "3dd8fee730bf0434526f64b38057129522b595bacba96af4f2b871ac9ebb909c",
+    "python_train_sha256": "ad9e3a4ab10c2c1d8926d2b26ca2bfcc3aadda1477ba29a933391f93806b9fed",
+    "seed": 42,
+    "source": "https://huggingface.co/datasets/code-search-net/code_search_net/resolve/bd0cf261e357a3eb5c8fba490d23ec1a1cd59555"
+  },
+  "environment": {
+    "manifest_sha256": "941f3312e762e8793987729536e33c9dbbd40ba7f09d315abe8217a17ea24420",
+    "profile_sha256": "d75a35059b1555592a27d0a70f5571b7614dcee2be4b43b25d6498d4a6302f72",
+    "profiles": {
+      "js": {
+        "count": 425,
+        "name": "Sonar way comprehensive",
+        "sha256": "2298f8612a44f92fa487c5688589bec201744c63f603b1f9dc8b8948f718bb6e",
+        "targets": [
+          "javascript:S1763",
+          "javascript:S2737"
+        ],
+        "updated": "2026-12-24T10:00:34+0000"
+      },
+      "py": {
+        "count": 409,
+        "name": "Sonar way comprehensive",
+        "sha256": "1ed4d0547dfb1a50c4523a876a3da95d52789b674334feec5528e6002a6ec3a9",
+        "targets": [
+          "python:S1763",
+          "python:S5754"
+        ],
+        "updated": "2026-12-24T10:00:34+0000"
+      }
+    },
+    "project": "statix-qualitybench",
+    "scanner": "sonar-scanner-8.5.0.16571-linux-x64",
+    "server": "26.12.0.136340",
+    "statix": "statix 0.1.0",
+    "statix_sha256": "4294fd8dba2ff4ca5618a74c099ffb7c217d817da41acb33dd3a90449b64c0d7"
+  },
+  "repositories": {
+    "natural": 100,
+    "paired": 185
+  },
+  "rules": {
+    "js_catch": [
+      "ai-slop/redundant-try-catch",
+      "javascript:S2737"
+    ],
+    "js_dead": [
+      "ai-slop/unreachable-code",
+      "javascript:S1763"
+    ],
+    "py_dead": [
+      "ai-slop/unreachable-code",
+      "python:S1763"
+    ],
+    "py_except": [
+      "ai-slop/python-bare-except",
+      "python:S5754"
+    ]
+  },
+  "runs": [
+    {
+      "analysis": null,
+      "batch": "a",
+      "files": 200,
+      "findings": 171,
+      "repeat": 1,
+      "seconds": 0.09994190398720093,
+      "skipped": [],
+      "tool": "statix"
+    },
+    {
+      "analysis": "55efe45c-7dfe-4926-a50c-d8e6680a2842",
+      "batch": "a",
+      "files": 200,
+      "findings": 285,
+      "repeat": 1,
+      "seconds": 47.035694038000656,
+      "skipped": [],
+      "tool": "sonar"
+    },
+    {
+      "analysis": null,
+      "batch": "a",
+      "files": 200,
+      "findings": 171,
+      "repeat": 2,
+      "seconds": 0.09423087499453686,
+      "skipped": [],
+      "tool": "statix"
+    },
+    {
+      "analysis": "22898a70-97f7-4fb9-9ca0-e6c8c893587b",
+      "batch": "a",
+      "files": 200,
+      "findings": 285,
+      "repeat": 2,
+      "seconds": 46.064451695012394,
+      "skipped": [],
+      "tool": "sonar"
+    },
+    {
+      "analysis": null,
+      "batch": "a",
+      "files": 200,
+      "findings": 171,
+      "repeat": 3,
+      "seconds": 0.08057803401607089,
+      "skipped": [],
+      "tool": "statix"
+    },
+    {
+      "analysis": "b7f8ba0e-eb56-4b3c-bad0-b097daad6207",
+      "batch": "a",
+      "files": 200,
+      "findings": 285,
+      "repeat": 3,
+      "seconds": 47.84524146100739,
+      "skipped": [],
+      "tool": "sonar"
+    },
+    {
+      "analysis": null,
+      "batch": "b",
+      "files": 200,
+      "findings": 166,
+      "repeat": 1,
+      "seconds": 0.06471655398490839,
+      "skipped": [],
+      "tool": "statix"
+    },
+    {
+      "analysis": "08eca76b-6a96-4bf6-8c92-a3f7de16a412",
+      "batch": "b",
+      "files": 200,
+      "findings": 293,
+      "repeat": 1,
+      "seconds": 44.449829195975326,
+      "skipped": [],
+      "tool": "sonar"
+    },
+    {
+      "analysis": null,
+      "batch": "b",
+      "files": 200,
+      "findings": 166,
+      "repeat": 2,
+      "seconds": 0.07843339198734611,
+      "skipped": [],
+      "tool": "statix"
+    },
+    {
+      "analysis": "29a2cf54-2ff5-4004-b392-fc041e4bd0cb",
+      "batch": "b",
+      "files": 200,
+      "findings": 293,
+      "repeat": 2,
+      "seconds": 45.45911710700602,
+      "skipped": [],
+      "tool": "sonar"
+    },
+    {
+      "analysis": null,
+      "batch": "b",
+      "files": 200,
+      "findings": 166,
+      "repeat": 3,
+      "seconds": 0.07500635099131614,
+      "skipped": [],
+      "tool": "statix"
+    },
+    {
+      "analysis": "4874acc7-f894-4a70-9122-bd766b06bc10",
+      "batch": "b",
+      "files": 200,
+      "findings": 293,
+      "repeat": 3,
+      "seconds": 47.40125723101664,
+      "skipped": [],
+      "tool": "sonar"
+    },
+    {
+      "analysis": null,
+      "batch": "a_fmt",
+      "files": 200,
+      "findings": 241,
+      "repeat": 1,
+      "seconds": 0.08239287001197226,
+      "skipped": [],
+      "tool": "statix"
+    },
+    {
+      "analysis": "e0b9683b-a23c-4b10-9385-948972398cab",
+      "batch": "a_fmt",
+      "files": 200,
+      "findings": 285,
+      "repeat": 1,
+      "seconds": 50.328151802008506,
+      "skipped": [],
+      "tool": "sonar"
+    },
+    {
+      "analysis": null,
+      "batch": "a_fmt",
+      "files": 200,
+      "findings": 241,
+      "repeat": 2,
+      "seconds": 0.08983868997893296,
+      "skipped": [],
+      "tool": "statix"
+    },
+    {
+      "analysis": "6935fb0f-9350-4efc-a12f-404a3e63766a",
+      "batch": "a_fmt",
+      "files": 200,
+      "findings": 285,
+      "repeat": 2,
+      "seconds": 47.179297819995554,
+      "skipped": [],
+      "tool": "sonar"
+    },
+    {
+      "analysis": null,
+      "batch": "a_fmt",
+      "files": 200,
+      "findings": 241,
+      "repeat": 3,
+      "seconds": 0.07266931899357587,
+      "skipped": [],
+      "tool": "statix"
+    },
+    {
+      "analysis": "8042f922-57d9-4b56-9f30-0fbc1bd03235",
+      "batch": "a_fmt",
+      "files": 200,
+      "findings": 285,
+      "repeat": 3,
+      "seconds": 47.98554855500697,
+      "skipped": [],
+      "tool": "sonar"
+    },
+    {
+      "analysis": null,
+      "batch": "b_fmt",
+      "files": 200,
+      "findings": 235,
+      "repeat": 1,
+      "seconds": 0.0753016879898496,
+      "skipped": [],
+      "tool": "statix"
+    },
+    {
+      "analysis": "c2e11e4a-156b-4a4b-8de9-90518a70afad",
+      "batch": "b_fmt",
+      "files": 200,
+      "findings": 293,
+      "repeat": 1,
+      "seconds": 46.553819255001144,
+      "skipped": [],
+      "tool": "sonar"
+    },
+    {
+      "analysis": null,
+      "batch": "b_fmt",
+      "files": 200,
+      "findings": 235,
+      "repeat": 2,
+      "seconds": 0.07193568299408071,
+      "skipped": [],
+      "tool": "statix"
+    },
+    {
+      "analysis": "a9c9543b-e76d-44ad-b555-0f778a67de35",
+      "batch": "b_fmt",
+      "files": 200,
+      "findings": 293,
+      "repeat": 2,
+      "seconds": 45.01278201400419,
+      "skipped": [],
+      "tool": "sonar"
+    },
+    {
+      "analysis": null,
+      "batch": "b_fmt",
+      "files": 200,
+      "findings": 235,
+      "repeat": 3,
+      "seconds": 0.0886224269925151,
+      "skipped": [],
+      "tool": "statix"
+    },
+    {
+      "analysis": "d85805a9-70b1-4c38-b5b6-b6a16ba3fc9f",
+      "batch": "b_fmt",
+      "files": 200,
+      "findings": 293,
+      "repeat": 3,
+      "seconds": 49.96988532500109,
+      "skipped": [],
+      "tool": "sonar"
+    },
+    {
+      "analysis": null,
+      "batch": "natural",
+      "files": 100,
+      "findings": 105,
+      "repeat": 1,
+      "seconds": 0.06426443497184664,
+      "skipped": [],
+      "tool": "statix"
+    },
+    {
+      "analysis": "92a49022-af1f-4d63-99c5-48d5b51ea54f",
+      "batch": "natural",
+      "files": 100,
+      "findings": 205,
+      "repeat": 1,
+      "seconds": 40.99654832200031,
+      "skipped": [],
+      "tool": "sonar"
+    },
+    {
+      "analysis": null,
+      "batch": "natural",
+      "files": 100,
+      "findings": 105,
+      "repeat": 2,
+      "seconds": 0.07050699900719337,
+      "skipped": [],
+      "tool": "statix"
+    },
+    {
+      "analysis": "7ccd02d6-87a9-40c5-981c-96c537b7af1f",
+      "batch": "natural",
+      "files": 100,
+      "findings": 205,
+      "repeat": 2,
+      "seconds": 41.52126169501571,
+      "skipped": [],
+      "tool": "sonar"
+    },
+    {
+      "analysis": null,
+      "batch": "natural",
+      "files": 100,
+      "findings": 105,
+      "repeat": 3,
+      "seconds": 0.08054788701701909,
+      "skipped": [],
+      "tool": "statix"
+    },
+    {
+      "analysis": "dfc5d7da-44cc-4773-928c-ef4425fcb804",
+      "batch": "natural",
+      "files": 100,
+      "findings": 205,
+      "repeat": 3,
+      "seconds": 42.223981757008005,
+      "skipped": [],
+      "tool": "sonar"
+    }
+  ],
+  "summary": {
+    "format_changes": {
+      "sonar": {
+        "all": {
+          "changed": 0,
+          "evaluated": 400,
+          "gained": 0,
+          "lost": 0,
+          "planned": 400
+        },
+        "blank": {
+          "changed": 0,
+          "evaluated": 170,
+          "gained": 0,
+          "lost": 0,
+          "planned": 170
+        },
+        "comment": {
+          "changed": 0,
+          "evaluated": 150,
+          "gained": 0,
+          "lost": 0,
+          "planned": 150
+        },
+        "indent": {
+          "changed": 0,
+          "evaluated": 80,
+          "gained": 0,
+          "lost": 0,
+          "planned": 80
+        },
+        "js_catch": {
+          "changed": 0,
+          "evaluated": 100,
+          "gained": 0,
+          "lost": 0,
+          "planned": 100
+        },
+        "js_dead": {
+          "changed": 0,
+          "evaluated": 100,
+          "gained": 0,
+          "lost": 0,
+          "planned": 100
+        },
+        "py_dead": {
+          "changed": 0,
+          "evaluated": 100,
+          "gained": 0,
+          "lost": 0,
+          "planned": 100
+        },
+        "py_except": {
+          "changed": 0,
+          "evaluated": 100,
+          "gained": 0,
+          "lost": 0,
+          "planned": 100
+        }
+      },
+      "statix": {
+        "all": {
+          "changed": 0,
+          "evaluated": 400,
+          "gained": 0,
+          "lost": 0,
+          "planned": 400
+        },
+        "blank": {
+          "changed": 0,
+          "evaluated": 170,
+          "gained": 0,
+          "lost": 0,
+          "planned": 170
+        },
+        "comment": {
+          "changed": 0,
+          "evaluated": 150,
+          "gained": 0,
+          "lost": 0,
+          "planned": 150
+        },
+        "indent": {
+          "changed": 0,
+          "evaluated": 80,
+          "gained": 0,
+          "lost": 0,
+          "planned": 80
+        },
+        "js_catch": {
+          "changed": 0,
+          "evaluated": 100,
+          "gained": 0,
+          "lost": 0,
+          "planned": 100
+        },
+        "js_dead": {
+          "changed": 0,
+          "evaluated": 100,
+          "gained": 0,
+          "lost": 0,
+          "planned": 100
+        },
+        "py_dead": {
+          "changed": 0,
+          "evaluated": 100,
+          "gained": 0,
+          "lost": 0,
+          "planned": 100
+        },
+        "py_except": {
+          "changed": 0,
+          "evaluated": 100,
+          "gained": 0,
+          "lost": 0,
+          "planned": 100
+        }
+      }
+    },
+    "formatted": {
+      "all": {
+        "evaluated": 200,
+        "overlap": {
+          "both": 196,
+          "neither": 0,
+          "sonar_only": 4,
+          "statix_only": 0
+        },
+        "planned": 200,
+        "sonar": {
+          "correct": 200,
+          "covered": 400,
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "fpr": 0.0,
+          "n": 400,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 200,
+          "tp": 200
+        },
+        "statix": {
+          "correct": 196,
+          "covered": 400,
+          "f1": 0.9899497487437185,
+          "fn": 3,
+          "fp": 1,
+          "fpr": 0.005,
+          "n": 400,
+          "precision": 0.9949494949494949,
+          "recall": 0.985,
+          "tn": 199,
+          "tp": 197
+        }
+      },
+      "js_catch": {
+        "evaluated": 50,
+        "overlap": {
+          "both": 49,
+          "neither": 0,
+          "sonar_only": 1,
+          "statix_only": 0
+        },
+        "planned": 50,
+        "sonar": {
+          "correct": 50,
+          "covered": 100,
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "fpr": 0.0,
+          "n": 100,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 50,
+          "tp": 50
+        },
+        "statix": {
+          "correct": 49,
+          "covered": 100,
+          "f1": 0.9900990099009901,
+          "fn": 0,
+          "fp": 1,
+          "fpr": 0.02,
+          "n": 100,
+          "precision": 0.9803921568627451,
+          "recall": 1.0,
+          "tn": 49,
+          "tp": 50
+        }
+      },
+      "js_dead": {
+        "evaluated": 50,
+        "overlap": {
+          "both": 50,
+          "neither": 0,
+          "sonar_only": 0,
+          "statix_only": 0
+        },
+        "planned": 50,
+        "sonar": {
+          "correct": 50,
+          "covered": 100,
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "fpr": 0.0,
+          "n": 100,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 50,
+          "tp": 50
+        },
+        "statix": {
+          "correct": 50,
+          "covered": 100,
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "fpr": 0.0,
+          "n": 100,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 50,
+          "tp": 50
+        }
+      },
+      "py_dead": {
+        "evaluated": 50,
+        "overlap": {
+          "both": 47,
+          "neither": 0,
+          "sonar_only": 3,
+          "statix_only": 0
+        },
+        "planned": 50,
+        "sonar": {
+          "correct": 50,
+          "covered": 100,
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "fpr": 0.0,
+          "n": 100,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 50,
+          "tp": 50
+        },
+        "statix": {
+          "correct": 47,
+          "covered": 100,
+          "f1": 0.9690721649484536,
+          "fn": 3,
+          "fp": 0,
+          "fpr": 0.0,
+          "n": 100,
+          "precision": 1.0,
+          "recall": 0.94,
+          "tn": 50,
+          "tp": 47
+        }
+      },
+      "py_except": {
+        "evaluated": 50,
+        "overlap": {
+          "both": 50,
+          "neither": 0,
+          "sonar_only": 0,
+          "statix_only": 0
+        },
+        "planned": 50,
+        "sonar": {
+          "correct": 50,
+          "covered": 100,
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "fpr": 0.0,
+          "n": 100,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 50,
+          "tp": 50
+        },
+        "statix": {
+          "correct": 50,
+          "covered": 100,
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "fpr": 0.0,
+          "n": 100,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 50,
+          "tp": 50
+        }
+      }
+    },
+    "natural": {
+      "all": {
+        "evaluated": 100,
+        "overlap": {
+          "both": 97,
+          "neither": 0,
+          "sonar_only": 2,
+          "statix_only": 1
+        },
+        "planned": 100,
+        "sonar": {
+          "correct": 99,
+          "covered": 100,
+          "f1": 0.98989898989899,
+          "fn": 1,
+          "fp": 0,
+          "fpr": 0.0,
+          "n": 100,
+          "precision": 1.0,
+          "recall": 0.98,
+          "tn": 50,
+          "tp": 49
+        },
+        "statix": {
+          "correct": 98,
+          "covered": 100,
+          "f1": 0.9795918367346939,
+          "fn": 2,
+          "fp": 0,
+          "fpr": 0.0,
+          "n": 100,
+          "precision": 1.0,
+          "recall": 0.96,
+          "tn": 50,
+          "tp": 48
+        }
+      },
+      "js_catch": {
+        "evaluated": 50,
+        "overlap": {
+          "both": 49,
+          "neither": 0,
+          "sonar_only": 1,
+          "statix_only": 0
+        },
+        "planned": 50,
+        "sonar": {
+          "correct": 50,
+          "covered": 50,
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "fpr": 0.0,
+          "n": 50,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 25,
+          "tp": 25
+        },
+        "statix": {
+          "correct": 49,
+          "covered": 50,
+          "f1": 0.9795918367346939,
+          "fn": 1,
+          "fp": 0,
+          "fpr": 0.0,
+          "n": 50,
+          "precision": 1.0,
+          "recall": 0.96,
+          "tn": 25,
+          "tp": 24
+        }
+      },
+      "py_except": {
+        "evaluated": 50,
+        "overlap": {
+          "both": 48,
+          "neither": 0,
+          "sonar_only": 1,
+          "statix_only": 1
+        },
+        "planned": 50,
+        "sonar": {
+          "correct": 49,
+          "covered": 50,
+          "f1": 0.9795918367346939,
+          "fn": 1,
+          "fp": 0,
+          "fpr": 0.0,
+          "n": 50,
+          "precision": 1.0,
+          "recall": 0.96,
+          "tn": 25,
+          "tp": 24
+        },
+        "statix": {
+          "correct": 49,
+          "covered": 50,
+          "f1": 0.9795918367346939,
+          "fn": 1,
+          "fp": 0,
+          "fpr": 0.0,
+          "n": 50,
+          "precision": 1.0,
+          "recall": 0.96,
+          "tn": 25,
+          "tp": 24
+        }
+      }
+    },
+    "paired": {
+      "all": {
+        "evaluated": 200,
+        "overlap": {
+          "both": 196,
+          "neither": 0,
+          "sonar_only": 4,
+          "statix_only": 0
+        },
+        "planned": 200,
+        "sonar": {
+          "correct": 200,
+          "covered": 400,
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "fpr": 0.0,
+          "n": 400,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 200,
+          "tp": 200
+        },
+        "statix": {
+          "correct": 196,
+          "covered": 400,
+          "f1": 0.9899497487437185,
+          "fn": 3,
+          "fp": 1,
+          "fpr": 0.005,
+          "n": 400,
+          "precision": 0.9949494949494949,
+          "recall": 0.985,
+          "tn": 199,
+          "tp": 197
+        }
+      },
+      "js_catch": {
+        "evaluated": 50,
+        "overlap": {
+          "both": 49,
+          "neither": 0,
+          "sonar_only": 1,
+          "statix_only": 0
+        },
+        "planned": 50,
+        "sonar": {
+          "correct": 50,
+          "covered": 100,
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "fpr": 0.0,
+          "n": 100,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 50,
+          "tp": 50
+        },
+        "statix": {
+          "correct": 49,
+          "covered": 100,
+          "f1": 0.9900990099009901,
+          "fn": 0,
+          "fp": 1,
+          "fpr": 0.02,
+          "n": 100,
+          "precision": 0.9803921568627451,
+          "recall": 1.0,
+          "tn": 49,
+          "tp": 50
+        }
+      },
+      "js_dead": {
+        "evaluated": 50,
+        "overlap": {
+          "both": 50,
+          "neither": 0,
+          "sonar_only": 0,
+          "statix_only": 0
+        },
+        "planned": 50,
+        "sonar": {
+          "correct": 50,
+          "covered": 100,
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "fpr": 0.0,
+          "n": 100,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 50,
+          "tp": 50
+        },
+        "statix": {
+          "correct": 50,
+          "covered": 100,
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "fpr": 0.0,
+          "n": 100,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 50,
+          "tp": 50
+        }
+      },
+      "py_dead": {
+        "evaluated": 50,
+        "overlap": {
+          "both": 47,
+          "neither": 0,
+          "sonar_only": 3,
+          "statix_only": 0
+        },
+        "planned": 50,
+        "sonar": {
+          "correct": 50,
+          "covered": 100,
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "fpr": 0.0,
+          "n": 100,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 50,
+          "tp": 50
+        },
+        "statix": {
+          "correct": 47,
+          "covered": 100,
+          "f1": 0.9690721649484536,
+          "fn": 3,
+          "fp": 0,
+          "fpr": 0.0,
+          "n": 100,
+          "precision": 1.0,
+          "recall": 0.94,
+          "tn": 50,
+          "tp": 47
+        }
+      },
+      "py_except": {
+        "evaluated": 50,
+        "overlap": {
+          "both": 50,
+          "neither": 0,
+          "sonar_only": 0,
+          "statix_only": 0
+        },
+        "planned": 50,
+        "sonar": {
+          "correct": 50,
+          "covered": 100,
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "fpr": 0.0,
+          "n": 100,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 50,
+          "tp": 50
+        },
+        "statix": {
+          "correct": 50,
+          "covered": 100,
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "fpr": 0.0,
+          "n": 100,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 50,
+          "tp": 50
+        }
+      }
+    },
+    "repeat_changes": {
+      "sonar": {
+        "changed": 0,
+        "evaluated": 900,
+        "planned": 900
+      },
+      "statix": {
+        "changed": 0,
+        "evaluated": 900,
+        "planned": 900
+      }
+    }
+  }
+}

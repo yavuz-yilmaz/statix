@@ -96,9 +96,10 @@ Bir kuralı kimliğiyle bulmak ve puan etkisini görmek için
 ## Doğrulama ve süre ölçümü
 
 [SonarQube ile doğruluk deneyinde](benchmarks/SONAR.md) Statix 200 çiftin
-170’ini, SonarQube 200’ünü doğru ayırdı. Değiştirilmemiş 100 fonksiyonda
+196’sını, SonarQube 200’ünü doğru ayırdı. Değiştirilmemiş 100 fonksiyonda
 iki hata yakalama kuralı için sırasıyla 98 ve 99 doğru karar ölçüldü.
-[Sunum](docs/Statix.pdf) ve [ölçüm sonuçları](benchmarks/results/2026-12-23-sonar/summary.json)
+[12 slaytlık sunum](docs/Statix-12.pdf) ([PowerPoint](docs/Statix-12.pptx)) ve
+[ölçüm sonuçları](benchmarks/results/2026-12-24-sonar/summary.json)
 deneyin kapsamını ve biçim değişikliğinin etkisini gösteriyor.
 
 ```bash
