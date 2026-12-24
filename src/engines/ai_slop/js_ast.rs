@@ -2,10 +2,10 @@ use std::collections::BTreeMap;
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
-    Argument, ArrowFunctionExpression, CallExpression, CatchClause, Declaration,
+    Argument, ArrowFunctionExpression, BlockStatement, CallExpression, CatchClause, Declaration,
     ExportDefaultDeclaration, ExportDefaultDeclarationKind, ExportNamedDeclaration, Expression,
     FormalParameters, Function, FunctionBody, ObjectPropertyKind, PropertyKey, ReturnStatement,
-    Statement, TSType, TryStatement, VariableDeclarator,
+    Statement, SwitchCase, TSType, TryStatement, VariableDeclarator,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
@@ -55,17 +55,22 @@ impl ExportedTypes {
     }
 }
 
-pub(super) fn run(source: &Source<'_>, exports: &mut ExportedTypes, out: &mut Vec<Diagnostic>) {
+/// Returns false when the caller should use the line-based fallback.
+pub(super) fn run(
+    source: &Source<'_>,
+    exports: &mut ExportedTypes,
+    out: &mut Vec<Diagnostic>,
+) -> bool {
     if is_non_production(&source.file.path) {
-        return;
+        return false;
     }
     let Ok(source_type) = SourceType::from_path(&source.file.path) else {
-        return;
+        return false;
     };
     let allocator = Allocator::default();
     let result = Parser::new(&allocator, source.raw(), source_type).parse();
     if result.panicked {
-        return;
+        return false;
     }
     let mut visitor = Detector {
         source,
@@ -74,6 +79,7 @@ pub(super) fn run(source: &Source<'_>, exports: &mut ExportedTypes, out: &mut Ve
         typescript: source_type.is_typescript(),
     };
     visitor.visit_program(&result.program);
+    true
 }
 
 struct Detector<'a, 'source> {
@@ -84,6 +90,21 @@ struct Detector<'a, 'source> {
 }
 
 impl<'arena> Visit<'arena> for Detector<'_, '_> {
+    fn visit_function_body(&mut self, body: &FunctionBody<'arena>) {
+        self.check_unreachable(&body.statements);
+        walk::walk_function_body(self, body);
+    }
+
+    fn visit_block_statement(&mut self, block: &BlockStatement<'arena>) {
+        self.check_unreachable(&block.body);
+        walk::walk_block_statement(self, block);
+    }
+
+    fn visit_switch_case(&mut self, case: &SwitchCase<'arena>) {
+        self.check_unreachable(&case.consequent);
+        walk::walk_switch_case(self, case);
+    }
+
     fn visit_try_statement(&mut self, statement: &TryStatement<'arena>) {
         if let Some(handler) = statement.handler.as_ref() {
             if statement.finalizer.is_none()
@@ -187,6 +208,41 @@ impl Detector<'_, '_> {
             help,
             false,
         ));
+    }
+
+    fn check_unreachable(&mut self, statements: &[Statement<'_>]) {
+        let mut terminated = false;
+        for stmt in statements {
+            if !terminated {
+                terminated = matches!(
+                    stmt,
+                    Statement::ReturnStatement(_)
+                        | Statement::ThrowStatement(_)
+                        | Statement::BreakStatement(_)
+                        | Statement::ContinueStatement(_)
+                );
+                continue;
+            }
+            // Hoisted functions and erased declarations don't execute at this point.
+            if matches!(
+                stmt,
+                Statement::EmptyStatement(_)
+                    | Statement::FunctionDeclaration(_)
+                    | Statement::TSTypeAliasDeclaration(_)
+                    | Statement::TSInterfaceDeclaration(_)
+            ) || stmt.as_declaration().is_some_and(Declaration::declare)
+                || matches!(stmt, Statement::TSImportEqualsDeclaration(d) if d.import_kind.is_type())
+            {
+                continue;
+            }
+            self.warn(
+                stmt.span(),
+                "unreachable-code",
+                super::UNREACHABLE_MESSAGE,
+                super::UNREACHABLE_HELP,
+            );
+            break;
+        }
     }
 
     fn exported_type(&mut self, span: Span, name: &str) {
@@ -446,6 +502,133 @@ mod tests {
     use crate::model::{Language, SourceFile};
 
     use super::{ExportedTypes, Source, run};
+
+    fn unreachable_lines(text: &str) -> Vec<usize> {
+        let file = SourceFile {
+            path: "src/app.ts".into(),
+            language: Language::TypeScript,
+            text: text.into(),
+        };
+        let mut findings = Vec::new();
+        assert!(run(
+            &Source::new(&file),
+            &mut ExportedTypes::default(),
+            &mut findings
+        ));
+        findings
+            .iter()
+            .filter(|d| d.rule == "ai-slop/unreachable-code")
+            .map(|d| d.line)
+            .collect()
+    }
+
+    #[test]
+    fn reports_first_dead_statement_at_its_start_across_formatting_changes() {
+        for (body, line) in [
+            ("return value;\n\ndead();", 4),
+            ("return value;\n// comment\ndead();", 4),
+            ("return value\ndead()", 3),
+            ("return {\n value,\n};\ndead(\n value\n);", 5),
+            ("throw new Error(\n message\n);\ndead();", 5),
+            ("return;\ndead();\nmore();\nthrow err;\nlast();", 3),
+            ("return; dead();", 2),
+        ] {
+            assert_eq!(
+                unreachable_lines(&format!("function f() {{\n{body}\n}}")),
+                [line],
+                "{body}"
+            );
+        }
+    }
+
+    #[test]
+    fn block_and_case_terminators_are_local_to_their_statement_list() {
+        let code = "while (ready) {
+            if (done) { break; dead(); }
+            continue;
+            dead();
+        }
+        switch (x) {
+            case 1: break;
+                dead();
+            case 2: live(); break;
+            default: live();
+        }
+        live();";
+        let mut lines = unreachable_lines(code);
+        lines.sort_unstable();
+        assert_eq!(lines, [2, 4, 8]);
+    }
+
+    #[test]
+    fn skips_hoisted_functions_empty_statements_and_types() {
+        assert!(unreachable_lines("function f() { return foo(); function foo() {} }").is_empty());
+        let code = "function f() {
+            return;
+            ;
+            function foo() {}
+            type T = number;
+            interface Item { value: T }
+            enum State { Ready }
+            dead();
+        }";
+        assert_eq!(unreachable_lines(code), [7]);
+    }
+
+    #[test]
+    fn guarded_returns_and_finalizers_do_not_terminate_the_outer_list() {
+        let code = "function f() {
+            if (ready) return value;
+            live();
+            try { return work(); }
+            catch (err) { recover(err); }
+            finally { cleanup(); }
+            live();
+        }";
+        assert!(unreachable_lines(code).is_empty());
+    }
+
+    #[test]
+    fn engine_selects_one_unreachable_check_per_file() {
+        use crate::{config::Config, engines::Context, model::Severity};
+        let dir = tempfile::tempdir().unwrap();
+        let files = [
+            ("src/app.js", Language::JavaScript, "}"),
+            ("scripts/demo.ts", Language::TypeScript, "}"),
+            ("src/broken.ts", Language::TypeScript, "} const ="),
+            ("src/app.cs", Language::CSharp, "}"),
+            ("src/app.cpp", Language::Cpp, "}"),
+        ]
+        .map(|(path, language, end)| SourceFile {
+            path: path.into(),
+            language,
+            text: format!("function f() {{\nreturn;\ndead();\n{end}"),
+        });
+        let result = super::super::run(&Context {
+            root: dir.path(),
+            config: &Config::default(),
+            files: &files,
+            project_files: &files,
+            test_files: &[],
+            candidates: &[],
+            project_candidates: &[],
+            full_scan: true,
+            jvm_security: false,
+        });
+        for file in files {
+            let warnings: Vec<_> = result
+                .diagnostics
+                .iter()
+                .filter(|d| d.file_path == file.path && d.rule == "ai-slop/unreachable-code")
+                .collect();
+            assert_eq!(warnings.len(), 1, "{}", file.path);
+            let warning = warnings[0];
+            assert_eq!(warning.line, 3);
+            assert_eq!(warning.severity, Severity::Warning);
+            assert_eq!(warning.category, "AI Slop");
+            assert!(!warning.fixable);
+        }
+    }
 
     #[test]
     fn distinguishes_nested_functions_multiline_fallbacks_and_finalizers() {

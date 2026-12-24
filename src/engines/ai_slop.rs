@@ -19,6 +19,9 @@ mod js_ast;
 mod lex;
 mod python;
 
+const UNREACHABLE_MESSAGE: &str = "Code after return/throw statement is unreachable";
+const UNREACHABLE_HELP: &str = "Remove the unreachable code or restructure the control flow";
+
 pub fn run(context: &Context<'_>) -> EngineResult {
     let manifest = imports::ImportEnvironment::load(context);
     let go_index = compiled::GoIndex::new(context);
@@ -33,7 +36,9 @@ pub fn run(context: &Context<'_>) -> EngineResult {
             general::run(&source, &mut findings);
             match file.language {
                 Language::JavaScript | Language::TypeScript => {
-                    js_ast::run(&source, &mut exports, &mut findings);
+                    if !js_ast::run(&source, &mut exports, &mut findings) {
+                        general::unreachable_fallback(&source, &mut findings);
+                    }
                 }
                 Language::Python => python::run(&source, &mut findings),
                 _ => compiled::run(&source, context, &go_index, &mut findings),

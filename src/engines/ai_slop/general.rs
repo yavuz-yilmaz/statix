@@ -194,11 +194,9 @@ fn unknown_directives(source: &Source<'_>, out: &mut Vec<Diagnostic>) {
 fn dead_patterns(source: &Source<'_>, out: &mut Vec<Diagnostic>) {
     let raw: Vec<_> = source.raw().split('\n').collect();
     let code: Vec<_> = source.structural().split('\n').collect();
-    let brace = is_js(source.file.language)
-        || matches!(source.file.language, Language::CSharp | Language::Cpp);
+    let check_unreachable = matches!(source.file.language, Language::CSharp | Language::Cpp);
     for (i, line) in code.iter().enumerate() {
         let trimmed = line.trim();
-        let next = code.get(i + 1).map_or("", |line| line.trim());
         let raw_trimmed = raw[i].trim();
         if starts_any(raw_trimmed, &["//", "#", "*", "/*"])
             && re!(r"\b(?:TODO|FIXME|HACK|XXX)\b[:\s]|\b(?:TEMP|PLACEHOLDER|STUB)[:\s]")
@@ -222,30 +220,8 @@ fn dead_patterns(source: &Source<'_>, out: &mut Vec<Diagnostic>) {
         if trimmed.is_empty() {
             continue;
         }
-        if brace
-            && trimmed.ends_with(';')
-            && re!(r"^(?:return|throw)\b").is_match(trimmed)
-            && !next.is_empty()
-            && !starts_any(
-                next,
-                &[
-                    "}", "),", ");", "],", "]);", "case ", "default:", "if ", "if(", "else",
-                ],
-            )
-            && (is_js(source.file.language)
-                || !re!(r"^#\s*(?:if|ifdef|ifndef|elif|else|endif)\b").is_match(next))
-            && !guarded_exit(&code, i)
-        {
-            emit(
-                source,
-                out,
-                i + 2,
-                "unreachable-code",
-                Severity::Warning,
-                "Code after return/throw statement is unreachable",
-                "Remove the unreachable code or restructure the control flow",
-                false,
-            );
+        if check_unreachable {
+            unreachable_at(source, &code, i, out);
         }
         if re!(r"\bif\s*\(\s*(?:false|true|0|1)\s*\)").is_match(trimmed) {
             emit(
@@ -288,6 +264,41 @@ fn dead_patterns(source: &Source<'_>, out: &mut Vec<Diagnostic>) {
                 "Empty function body — possible stub or unfinished implementation",
                 "Implement the function body or add a comment explaining why it's empty", false);
         }
+    }
+}
+
+pub(super) fn unreachable_fallback(source: &Source<'_>, out: &mut Vec<Diagnostic>) {
+    let code: Vec<_> = source.structural().split('\n').collect();
+    for i in 0..code.len() {
+        unreachable_at(source, &code, i, out);
+    }
+}
+
+fn unreachable_at(source: &Source<'_>, code: &[&str], i: usize, out: &mut Vec<Diagnostic>) {
+    if code[i].trim_end().ends_with(';')
+        && re!(r"^(?:return|throw)\b").is_match(code[i].trim_start())
+        && let Some(next) = code.get(i + 1).map(|line| line.trim())
+        && !next.is_empty()
+        && !starts_any(
+            next,
+            &[
+                "}", "),", ");", "],", "]);", "case ", "default:", "if ", "if(", "else",
+            ],
+        )
+        && (is_js(source.file.language)
+            || !re!(r"^#\s*(?:if|ifdef|ifndef|elif|else|endif)\b").is_match(next))
+        && !guarded_exit(code, i)
+    {
+        emit(
+            source,
+            out,
+            i + 2,
+            "unreachable-code",
+            Severity::Warning,
+            super::UNREACHABLE_MESSAGE,
+            super::UNREACHABLE_HELP,
+            false,
+        );
     }
 }
 
