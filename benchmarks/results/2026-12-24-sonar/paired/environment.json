@@ -1,0 +1,29 @@
+{
+  "manifest_sha256": "941f3312e762e8793987729536e33c9dbbd40ba7f09d315abe8217a17ea24420",
+  "profile_sha256": "d75a35059b1555592a27d0a70f5571b7614dcee2be4b43b25d6498d4a6302f72",
+  "profiles": {
+    "js": {
+      "count": 425,
+      "name": "Sonar way comprehensive",
+      "sha256": "2298f8612a44f92fa487c5688589bec201744c63f603b1f9dc8b8948f718bb6e",
+      "targets": [
+        "javascript:S1763",
+        "javascript:S2737"
+      ],
+      "updated": "2026-12-24T10:32:34+0000"
+    },
+    "py": {
+      "count": 409,
+      "name": "Sonar way comprehensive",
+      "sha256": "1ed4d0547dfb1a50c4523a876a3da95d52789b674334feec5528e6002a6ec3a9",
+      "targets": [
+        "python:S1763",
+        "python:S5754"
+      ],
+      "updated": "2026-12-24T10:32:34+0000"
+    }
+  },
+  "scanner": "sonar-scanner-8.5.0.16571-linux-x64",
+  "server": "26.12.0.136340",
+  "statix_sha256": "4294fd8dba2ff4ca5618a74c099ffb7c217d817da41acb33dd3a90449b64c0d7"
+}

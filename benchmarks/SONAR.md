@@ -10,6 +10,37 @@ satır aralığında uyarı vermesi gerekiyor.
 [900 sürümün kararları](results/2026-12-24-sonar/cases.csv) ·
 [Ortam ve tarama kayıtları](results/2026-12-24-sonar/summary.json)
 
+## 200 fonksiyonun analizi ne kadar sürdü?
+
+Sunum için yalnızca 200 çiftin özgün sürümlerini kapsayan ayrı bir ölçüm yaptık.
+Her turda iki araç da aynı A ve B gruplarını taradı. Her grupta 100 sorunlu
+ve 100 kontrol dosyası vardı. Bir tur için iki taramanın sürelerini topladık.
+Bir ısınma turunun ardından altı tur ölçtük. Her grupta ilk çalışan aracı
+turlar arasında değiştirdik. İki araç da her turda 400 dosyanın tamamını
+analiz etti. Statix her turda 196, SonarQube 200 çifti doğru ayırdı.
+
+| 400 dosya, altı tur | Statix | SonarQube |
+|---|---:|---:|
+| Medyan analiz süresi | **0,163 sn** | **93,390 sn** |
+| En kısa tur | 0,141 sn | 86,610 sn |
+| En uzun tur | 0,221 sn | 108,220 sn |
+
+[Ham süreler](results/2026-12-24-sonar/paired/timings.csv) ·
+[Dosya kararları](results/2026-12-24-sonar/paired/decisions.csv) ·
+[Tur sonuçları](results/2026-12-24-sonar/paired/summary.json) ·
+[Ortam ve profiller](results/2026-12-24-sonar/paired/environment.json)
+
+CSV’de `repeat=0` ısınma turudur. `cli_seconds` komutun bitişine,
+`seconds` analizin tamamlanmasına, `collected_seconds` ise sonuçların okunup
+doğrulanmasına kadar geçen süredir. Sunumda `seconds` değerlerini kullandık.
+Statix komutu JSON çıktısını doğrudan verir. SonarQube’da sunucu işleminin
+tamamlandığını 0,5 saniye aralıklarla kontrol ettik. Derleme, sunucu kurulumu,
+girdi hazırlığı ve sonuçları API’den alma süresi ana ölçümün dışında kaldı.
+
+Statix’te kod kalitesi ve AI Slop motorları çalıştı. SonarQube’da JavaScript
+için 425, Python için 409 kural etkindi. Süreler bu profillere ve makineye
+özgüdür. Doğruluk puanı yalnızca dört ortak senaryoyu kapsar.
+
 ## Ne bulduk?
 
 | Ortak davranış | Statix | SonarQube | Statix kuralı | SonarQube kuralı |
