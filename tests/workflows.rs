@@ -123,10 +123,7 @@ fn mcp_lists_tools_scans_and_confines_project_paths() {
     assert_eq!(result[3]["result"]["isError"], true);
     let rule = &result[4]["result"]["structuredContent"];
     assert_eq!(rule["id"], "ai-slop/unsafe-type-assertion");
-    assert_eq!(
-        rule["docs"],
-        "https://github.com/yavuz-yilmaz/statix#rules"
-    );
+    assert_eq!(rule["docs"], "https://github.com/yavuz-yilmaz/statix#rules");
 }
 
 #[test]
