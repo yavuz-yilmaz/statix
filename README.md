@@ -81,6 +81,10 @@ statix fix . --safe --check "cargo test"
 
 Configuration lives in `.statix/config.yml`; use `.statixignore` to exclude paths and `statix-ignore` for documented per-line suppressions. Use the [core profile](benchmarks/profiles/core.yml) for native analysis only. Optional language tooling is installed with `statix tools` (see [the tooling guide](README.tr.md#kurulum-ve-kullanım)).
 
+### Rules
+
+Run `statix rules` to list the built-in catalogue and project architecture rules. Use `statix rules --search ai-slop/unreachable-code --json` to inspect the matching rule and its scoring impact. Rule severities and project-specific exclusions can be configured rather than silencing findings indiscriminately.
+
 ## What it detects
 
 | Engine | Typical findings |

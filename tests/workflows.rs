@@ -125,7 +125,7 @@ fn mcp_lists_tools_scans_and_confines_project_paths() {
     assert_eq!(rule["id"], "ai-slop/unsafe-type-assertion");
     assert_eq!(
         rule["docs"],
-        "https://github.com/yavuz-yilmaz/slopdetector#kurallar"
+        "https://github.com/yavuz-yilmaz/statix#rules"
     );
 }
 
