@@ -5,7 +5,7 @@ edition = "2024"
 rust-version = "1.88"
 license = "MIT"
 description = "Static analysis, code quality scoring, and automated fixes for source code"
-repository = "https://github.com/yavuz-yilmaz/slopdetector"
+repository = "https://github.com/yavuz-yilmaz/statix"
 readme = "README.md"
 
 [dependencies]
