@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="365" viewBox="0 0 1200 365" role="img" aria-labelledby="t d">
+<title id="t">Statix architecture</title><desc id="d">Project files and Git scope feed analysis, policy and developer interfaces.</desc>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#4CCCBD"/></marker></defs>
+<rect width="1200" height="365" rx="20" fill="#0D1827"/>
+<g font-family="system-ui,Segoe UI,sans-serif">
+<text x="38" y="45" font-size="23" font-weight="700" fill="#E6F2FF">Analysis pipeline</text>
+<text x="38" y="72" font-size="15" fill="#9FB4C8">Separate discovery, diagnostics, quality policy and output.</text>
+<g stroke="#4CCCBD" stroke-width="2" marker-end="url(#arr)" fill="none">
+<path d="M244 181H278"/><path d="M586 181H620"/><path d="M892 181H926"/>
+</g>
+<g stroke="#344D63" stroke-width="1.5" fill="#142437">
+<rect x="38" y="104" width="206" height="166" rx="14"/><rect x="284" y="104" width="302" height="166" rx="14"/><rect x="626" y="104" width="266" height="166" rx="14"/><rect x="932" y="104" width="230" height="166" rx="14"/>
+</g>
+<g fill="#62DCCB" font-size="14" font-weight="700" letter-spacing=".8">
+<text x="57" y="135">01 · DISCOVER</text><text x="303" y="135">02 · ANALYZE</text><text x="645" y="135">03 · CONSOLIDATE</text><text x="951" y="135">04 · REPORT</text>
+</g>
+<g font-size="15.5" fill="#E2EEF8">
+<text x="57" y="169">Files &amp; languages</text><text x="57" y="195">Git diff / staged</text><text x="57" y="221">Config &amp; ignore</text>
+<text x="303" y="165">Native Rust rule engines</text><text x="303" y="190">Oxc AST · Rayon</text><text x="303" y="215">Optional linters &amp; audits</text><text x="303" y="240">Architecture policies</text>
+<text x="645" y="169">Rule IDs &amp; severity</text><text x="645" y="195">Baseline &amp; coverage</text><text x="645" y="221">Quality scoring</text>
+<text x="951" y="169">Terminal · JSON</text><text x="951" y="195">SARIF · CI exit code</text><text x="951" y="221">VS Code · MCP</text>
+</g>
+<rect x="284" y="294" width="608" height="43" rx="12" fill="#142E35" stroke="#30666B"/>
+<text x="588" y="321" text-anchor="middle" font-size="15" fill="#B8E7DD">Remediation: preview → apply supported fixes → verify → roll back if checks fail</text>
+</g></svg>

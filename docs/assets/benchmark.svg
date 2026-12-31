@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="t d">
+<title id="t">Controlled benchmark on December 24, 2026</title><desc id="d">Statix correctly distinguished 196 out of 200 pairs; SonarQube 200. Median times 0.163 and 93.390 seconds. Different rule coverage.</desc>
+<rect width="1200" height="360" rx="20" fill="#0D1827"/>
+<g font-family="system-ui,Segoe UI,sans-serif"><text x="38" y="44" font-size="23" font-weight="700" fill="#E6F2FF">Controlled benchmark · 24 Dec 2026</text>
+<text x="38" y="71" font-size="15" fill="#9FB4C8">200 matched pairs · 400 files · six measured timing runs</text>
+<g fill="#132437" stroke="#344D63"><rect x="38" y="94" width="549" height="196" rx="14"/><rect x="613" y="94" width="549" height="196" rx="14"/></g>
+<text x="62" y="127" fill="#DCEBF5" font-size="17" font-weight="700">Correct pairs (out of 200)</text>
+<g font-size="16" fill="#E1EEF7"><text x="62" y="168">Statix</text><text x="62" y="225">SonarQube</text></g>
+<rect x="175" y="151" width="280" height="21" rx="5" fill="#283C51"/><rect x="175" y="151" width="274.4" height="21" rx="5" fill="#4CCCBD"/>
+<rect x="175" y="208" width="280" height="21" rx="5" fill="#283C51"/><rect x="175" y="208" width="280" height="21" rx="5" fill="#8CA4BE"/>
+<g fill="#E1EEF7" font-weight="700" font-size="16"><text x="469" y="168">196/200</text><text x="469" y="225">200/200</text></g>
+<text x="62" y="269" fill="#91ABBE" font-size="13">Four shared rules · positive/control pairs</text>
+<text x="637" y="127" fill="#DCEBF5" font-size="17" font-weight="700">Median analysis time</text>
+<text x="637" y="161" fill="#9FB4C8" font-size="15">Statix</text><text x="637" y="207" fill="#4CCCBD" font-weight="750" font-size="40">0.163 s</text>
+<text x="901" y="161" fill="#9FB4C8" font-size="15">SonarQube</text><text x="901" y="207" fill="#E0ECF7" font-weight="750" font-size="40">93.390 s</text>
+<text x="637" y="269" fill="#91ABBE" font-size="13">Wall-clock analysis time for this specific configuration</text>
+<rect x="38" y="309" width="1124" height="32" rx="8" fill="#182D3B"/>
+<text x="600" y="330" fill="#B8CCD9" font-size="13.5" text-anchor="middle">Different rule profiles and server processing: not an overall product speed or accuracy comparison.</text>
+</g></svg>
